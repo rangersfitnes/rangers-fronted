@@ -14,11 +14,16 @@ async function authHeaders() {
   return { Authorization: `Bearer ${token}` }
 }
 
-export async function obtenerEstadoLiquidacionColaboradores() {
+export async function obtenerEstadoLiquidacionColaboradores({
+  fechaLiquidacion,
+} = {}) {
+  const params = new URLSearchParams()
+  if (fechaLiquidacion) params.set('fechaLiquidacion', fechaLiquidacion)
+  const query = params.toString()
   let response
   try {
     response = await fetch(
-      `${API_BASE_URL}/api/nominas/liquidaciones/colaboradores`,
+      `${API_BASE_URL}/api/nominas/liquidaciones/colaboradores${query ? `?${query}` : ''}`,
       {
         method: 'GET',
         headers: await authHeaders(),
@@ -35,8 +40,12 @@ export async function obtenerEstadoLiquidacionColaboradores() {
   return data.estado
 }
 
-export async function obtenerPreviewColaborador({ colaboradorUid }) {
+export async function obtenerPreviewColaborador({
+  colaboradorUid,
+  fechaLiquidacion,
+}) {
   const params = new URLSearchParams({ colaboradorUid })
+  if (fechaLiquidacion) params.set('fechaLiquidacion', fechaLiquidacion)
   let response
   try {
     response = await fetch(
@@ -59,6 +68,7 @@ export async function obtenerPreviewColaborador({ colaboradorUid }) {
 
 export async function ejecutarLiquidacionColaborador({
   colaboradorUid,
+  fechaLiquidacion,
   presupuestoExterno = false,
   montoPresupuestoExterno = 0,
   cargoAdicional = 0,
@@ -77,6 +87,7 @@ export async function ejecutarLiquidacionColaborador({
         },
         body: JSON.stringify({
           colaboradorUid,
+          fechaLiquidacion: fechaLiquidacion || undefined,
           presupuestoExterno: Boolean(presupuestoExterno),
           montoPresupuestoExterno: Math.round(Number(montoPresupuestoExterno) || 0),
           cargoAdicional,

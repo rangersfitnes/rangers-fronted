@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import CampoFechaCalendario from '../components/CampoFechaCalendario.jsx'
 import ConfirmModal from '../components/ConfirmModal.jsx'
 import LiquidarColaboradorModal from '../components/LiquidarColaboradorModal.jsx'
 import LoadingOverlay from '../components/LoadingOverlay.jsx'
@@ -18,6 +19,15 @@ import {
   formatearPrecioCuenta,
 } from './cuenta/cuentaUtils.js'
 import './AdministracionGeneral.css'
+
+function fechaHoyColombiaInput() {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Bogota',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date())
+}
 
 function etiquetaSede(sedeId) {
   const id = String(sedeId || '').trim()
@@ -48,6 +58,7 @@ function etiquetaEstado(estado) {
 
 function GestionHumanaLiquidarNominas({ onVolver }) {
   const toast = useToast()
+  const [fechaLiquidacion, setFechaLiquidacion] = useState(fechaHoyColombiaInput)
   const [estado, setEstado] = useState(null)
   const [historial, setHistorial] = useState([])
   const [loading, setLoading] = useState(true)
@@ -57,6 +68,11 @@ function GestionHumanaLiquidarNominas({ onVolver }) {
   const [colaboradorLiquidar, setColaboradorLiquidar] = useState(null)
   const [colaboradorRevertir, setColaboradorRevertir] = useState(null)
   const [liquidacionEditar, setLiquidacionEditar] = useState(null)
+
+  const hoyColombia = fechaHoyColombiaInput()
+  const usandoFechaPasada = Boolean(
+    fechaLiquidacion && fechaLiquidacion < hoyColombia,
+  )
 
   const cargarHistorial = useCallback(async () => {
     try {
@@ -70,7 +86,9 @@ function GestionHumanaLiquidarNominas({ onVolver }) {
   const cargarEstado = useCallback(async () => {
     setLoading(true)
     try {
-      const data = await obtenerEstadoLiquidacionColaboradores()
+      const data = await obtenerEstadoLiquidacionColaboradores({
+        fechaLiquidacion,
+      })
       setEstado(data)
     } catch (err) {
       toast.error(err.message || 'No se pudo cargar el estado de liquidación')
@@ -78,7 +96,7 @@ function GestionHumanaLiquidarNominas({ onVolver }) {
     } finally {
       setLoading(false)
     }
-  }, [toast])
+  }, [fechaLiquidacion, toast])
 
   useEffect(() => {
     cargarHistorial()
@@ -89,6 +107,7 @@ function GestionHumanaLiquidarNominas({ onVolver }) {
   }, [cargarEstado])
 
   const colaboradores = estado?.colaboradores ?? []
+  const fechaMaximaTurnos = estado?.fechaMaxima || ''
 
   const resumen = useMemo(
     () => ({
@@ -118,6 +137,7 @@ function GestionHumanaLiquidarNominas({ onVolver }) {
 
       await ejecutarLiquidacionColaborador({
         colaboradorUid: colaborador.uid,
+        fechaLiquidacion,
         presupuestoExterno: Boolean(opciones.presupuestoExterno),
         montoPresupuestoExterno: montoExterno,
         cargoAdicional: Number(opciones.cargoAdicional) || 0,
@@ -223,8 +243,9 @@ function GestionHumanaLiquidarNominas({ onVolver }) {
           <div>
             <h1 className="ag-page__title">Liquidar nóminas</h1>
             <p className="ag-page__subtitle">
-              Se calculan automáticamente todos los turnos pendientes por
-              liquidar (hasta el día anterior). Puedes revertir la última
+              Se calculan automáticamente los turnos pendientes hasta el día
+              anterior a la fecha de liquidación. Si no registraste el pago el
+              día correcto, elige una fecha pasada. Puedes revertir la última
               liquidación de cada colaborador.
             </p>
           </div>
@@ -240,6 +261,30 @@ function GestionHumanaLiquidarNominas({ onVolver }) {
           </button>
         </div>
       </header>
+
+      <div className="ag-liquidacion__fecha-bar">
+        <CampoFechaCalendario
+          label="Fecha de liquidación"
+          value={fechaLiquidacion}
+          onChange={(valor) => {
+            const siguiente = valor || fechaHoyColombiaInput()
+            setFechaLiquidacion(siguiente)
+            setColaboradorLiquidar(null)
+          }}
+          max={hoyColombia}
+          disabled={accionesDeshabilitadas}
+        />
+        <p className="ag-liquidacion__fecha-ayuda">
+          {fechaMaximaTurnos
+            ? `Incluye turnos finalizados hasta ${formatearFechaCuenta(
+                new Date(`${fechaMaximaTurnos}T12:00:00`).getTime(),
+              )}.`
+            : 'Incluye turnos finalizados hasta el día anterior a esa fecha.'}
+          {usandoFechaPasada
+            ? ' Estás liquidando con fecha pasada (como si se hubiera hecho ese día).'
+            : ''}
+        </p>
+      </div>
 
       {estado ? (
         <div className="ag-horas-extra__resumen-grid">
@@ -475,6 +520,7 @@ function GestionHumanaLiquidarNominas({ onVolver }) {
           setColaboradorLiquidar(null)
         }}
         colaborador={colaboradorLiquidar}
+        fechaLiquidacion={fechaLiquidacion}
         onLiquidar={handleLiquidar}
         liquidando={liquidando}
         onTurnosCambiados={cargarEstado}

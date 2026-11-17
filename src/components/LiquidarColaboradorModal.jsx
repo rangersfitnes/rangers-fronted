@@ -67,6 +67,7 @@ function LiquidarColaboradorModal({
   open,
   onClose,
   colaborador,
+  fechaLiquidacion,
   onLiquidar,
   liquidando,
   onTurnosCambiados,
@@ -97,6 +98,7 @@ function LiquidarColaboradorModal({
     try {
       const data = await obtenerPreviewColaborador({
         colaboradorUid: colaborador.uid,
+        fechaLiquidacion,
       })
       setPreview(data)
     } catch (err) {
@@ -105,7 +107,7 @@ function LiquidarColaboradorModal({
     } finally {
       setLoading(false)
     }
-  }, [colaborador?.uid])
+  }, [colaborador?.uid, fechaLiquidacion])
 
   useEffect(() => {
     if (!open || !colaborador?.uid) {
@@ -136,7 +138,10 @@ function LiquidarColaboradorModal({
     setOrigenError('')
     setMontosOrigen(montosVacios())
 
-    obtenerPreviewColaborador({ colaboradorUid: colaborador.uid })
+    obtenerPreviewColaborador({
+      colaboradorUid: colaborador.uid,
+      fechaLiquidacion,
+    })
       .then((data) => {
         if (cancelado) return
         setPreview(data)
@@ -182,7 +187,7 @@ function LiquidarColaboradorModal({
     return () => {
       cancelado = true
     }
-  }, [open, colaborador?.uid, colaborador?.metodoPago])
+  }, [open, colaborador?.uid, colaborador?.metodoPago, fechaLiquidacion])
 
   const resumen = preview?.resumen ?? {}
   const turnos = preview?.turnos ?? []
@@ -445,7 +450,17 @@ function LiquidarColaboradorModal({
       >
         <div className="liquidar-colaborador">
           <p className="liquidar-colaborador__periodo">
-            Turnos pendientes por liquidar (automático, hasta el día anterior).
+            Turnos pendientes por liquidar
+            {preview?.fechaMaxima
+              ? ` (hasta ${formatearFechaTabla(
+                  new Date(`${preview.fechaMaxima}T12:00:00`).getTime(),
+                )})`
+              : ' (hasta el día anterior a la fecha de liquidación)'}
+            {preview?.fechaLiquidacion
+              ? `. Fecha de liquidación: ${formatearFechaTabla(
+                  new Date(`${preview.fechaLiquidacion}T12:00:00`).getTime(),
+                )}.`
+              : '.'}{' '}
             Puedes eliminar un turno si fue registrado por error.
           </p>
 
