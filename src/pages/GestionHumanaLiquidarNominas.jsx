@@ -43,9 +43,16 @@ function formatearPeriodo(fechaInicio, fechaFin) {
   return `${inicio} – ${fin}`
 }
 
-function etiquetaEstado(estado) {
+function etiquetaEstado(estado, item) {
   switch (estado) {
     case 'pendiente':
+      if (
+        item &&
+        !(item.turnosPendientes > 0) &&
+        item.turnosPendientesPosteriores > 0
+      ) {
+        return 'Pendiente (fuera de esta fecha)'
+      }
       return 'Pendiente por liquidar'
     case 'bloqueado_horas_extra':
       return 'Horas extra pendientes'
@@ -112,11 +119,18 @@ function GestionHumanaLiquidarNominas({ onVolver }) {
   const resumen = useMemo(
     () => ({
       pendientes: estado?.totalPendientes ?? 0,
-      turnos: estado?.totalTurnosPendientes ?? 0,
-      totalPago: estado?.totalPagoPendiente ?? 0,
+      // Con fecha pasada: totales reales hasta hoy (no ocultar lo posterior).
+      turnos: usandoFechaPasada
+        ? (estado?.totalTurnosPendientesHoy ?? estado?.totalTurnosPendientes ?? 0)
+        : (estado?.totalTurnosPendientes ?? 0),
+      totalPago: usandoFechaPasada
+        ? (estado?.totalPagoPendienteHoy ?? estado?.totalPagoPendiente ?? 0)
+        : (estado?.totalPagoPendiente ?? 0),
+      turnosEnFecha: estado?.totalTurnosPendientes ?? 0,
+      pagoEnFecha: estado?.totalPagoPendiente ?? 0,
       liquidados: colaboradores.filter((c) => c.estado === 'liquidado').length,
     }),
-    [estado, colaboradores],
+    [estado, colaboradores, usandoFechaPasada],
   )
 
   const handleLiquidar = async (colaborador, opciones = {}) => {
@@ -153,7 +167,14 @@ function GestionHumanaLiquidarNominas({ onVolver }) {
       }
       toast.success(mensaje)
       setColaboradorLiquidar(null)
-      await Promise.all([cargarEstado(), cargarHistorial()])
+      await cargarHistorial()
+      // Tras liquidar con fecha pasada, volver a hoy para ver turnos restantes.
+      // El cambio de fecha dispara cargarEstado vía useEffect.
+      if (fechaLiquidacion && fechaLiquidacion < fechaHoyColombiaInput()) {
+        setFechaLiquidacion(fechaHoyColombiaInput())
+      } else {
+        await cargarEstado()
+      }
     } catch (err) {
       toast.error(err.message || 'No se pudo liquidar la nómina')
     } finally {
@@ -276,12 +297,12 @@ function GestionHumanaLiquidarNominas({ onVolver }) {
         />
         <p className="ag-liquidacion__fecha-ayuda">
           {fechaMaximaTurnos
-            ? `Incluye turnos finalizados hasta ${formatearFechaCuenta(
+            ? `Al liquidar incluye turnos finalizados hasta ${formatearFechaCuenta(
                 new Date(`${fechaMaximaTurnos}T12:00:00`).getTime(),
               )}.`
-            : 'Incluye turnos finalizados hasta el día anterior a esa fecha.'}
+            : 'Al liquidar incluye turnos finalizados hasta el día anterior a esa fecha.'}
           {usandoFechaPasada
-            ? ' Estás liquidando con fecha pasada (como si se hubiera hecho ese día).'
+            ? ' Los turnos posteriores a esa fecha siguen pendientes.'
             : ''}
         </p>
       </div>
@@ -293,16 +314,28 @@ function GestionHumanaLiquidarNominas({ onVolver }) {
             <strong>{resumen.pendientes}</strong>
           </article>
           <article className="ag-horas-extra__resumen-card">
-            <span>Turnos pendientes</span>
+            <span>
+              {usandoFechaPasada ? 'Turnos pendientes (hasta hoy)' : 'Turnos pendientes'}
+            </span>
             <strong>{resumen.turnos}</strong>
           </article>
           <article className="ag-horas-extra__resumen-card ag-horas-extra__resumen-card--destacado">
-            <span>Total pendiente</span>
+            <span>
+              {usandoFechaPasada ? 'Total pendiente (hasta hoy)' : 'Total pendiente'}
+            </span>
             <strong>{formatearPrecioCuenta(resumen.totalPago)}</strong>
           </article>
           <article className="ag-horas-extra__resumen-card">
-            <span>Al día (liquidados)</span>
-            <strong>{resumen.liquidados}</strong>
+            <span>
+              {usandoFechaPasada
+                ? `En esta fecha (${resumen.turnosEnFecha} turnos)`
+                : 'Al día (liquidados)'}
+            </span>
+            <strong>
+              {usandoFechaPasada
+                ? formatearPrecioCuenta(resumen.pagoEnFecha)
+                : resumen.liquidados}
+            </strong>
           </article>
         </div>
       ) : null}
@@ -314,6 +347,16 @@ function GestionHumanaLiquidarNominas({ onVolver }) {
             const bloqueado = item.estado === 'bloqueado_horas_extra'
             const liquidado = item.estado === 'liquidado'
             const puedeRevertir = Boolean(item.puedeRevertir)
+            const soloPosteriores =
+              pendiente &&
+              !(item.turnosPendientes > 0) &&
+              item.turnosPendientesPosteriores > 0
+            const badgeTurnos = soloPosteriores
+              ? item.turnosPendientesPosteriores
+              : item.turnosPendientes
+            const montoVisible = soloPosteriores
+              ? item.totalPagoPendienteTotal
+              : item.totalPago
 
             return (
               <article
@@ -347,12 +390,12 @@ function GestionHumanaLiquidarNominas({ onVolver }) {
                     <span className="ag-liquidacion__card-nombre">
                       {item.nombre}
                     </span>
-                    {pendiente ? (
+                    {pendiente && badgeTurnos > 0 ? (
                       <span
                         className="ag-liquidacion__card-badge"
                         aria-label="Turnos pendientes"
                       >
-                        {item.turnosPendientes}
+                        {badgeTurnos}
                       </span>
                     ) : null}
                   </span>
@@ -372,9 +415,14 @@ function GestionHumanaLiquidarNominas({ onVolver }) {
                       .filter(Boolean)
                       .join(' ')}
                   >
-                    {etiquetaEstado(item.estado)}
-                    {pendiente && item.totalPago > 0
-                      ? ` · ${formatearPrecioCuenta(item.totalPago)}`
+                    {etiquetaEstado(item.estado, item)}
+                    {pendiente && montoVisible > 0
+                      ? ` · ${formatearPrecioCuenta(montoVisible)}`
+                      : ''}
+                    {pendiente &&
+                    item.turnosPendientes > 0 &&
+                    item.turnosPendientesPosteriores > 0
+                      ? ` (+${item.turnosPendientesPosteriores} después)`
                       : ''}
                     {bloqueado && item.horasExtraPendientes > 0
                       ? ` (${item.horasExtraPendientes})`
@@ -382,13 +430,15 @@ function GestionHumanaLiquidarNominas({ onVolver }) {
                   </span>
 
                   <span className="ag-liquidacion__card-accion">
-                    {pendiente
-                      ? 'Ver detalle y liquidar'
-                      : liquidado
-                        ? 'Sin turnos pendientes'
-                        : bloqueado
-                          ? 'Resolver horas extra'
-                          : 'Sin turnos'}
+                    {soloPosteriores
+                      ? 'Cambia la fecha para liquidar estos turnos'
+                      : pendiente
+                        ? 'Ver detalle y liquidar'
+                        : liquidado
+                          ? 'Sin turnos pendientes'
+                          : bloqueado
+                            ? 'Resolver horas extra'
+                            : 'Sin turnos'}
                   </span>
                 </button>
 
