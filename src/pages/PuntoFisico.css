@@ -2592,7 +2592,8 @@
 }
 
 .pf-control-acceso__tema-icono--amor,
-.pf-control-acceso__tema-icono--halloween {
+.pf-control-acceso__tema-icono--halloween,
+.pf-control-acceso__tema-icono--navidad {
   animation-name: pf-control-acceso-tema-float;
   animation-timing-function: ease-in-out;
   animation-iteration-count: infinite;
@@ -3506,6 +3507,273 @@
   }
 
   .pf-control-acceso__shell--halloween .pf-control-acceso__banner-titulo {
+    color: #ffffff;
+    background: none;
+    -webkit-background-clip: unset;
+    background-clip: unset;
+  }
+}
+
+/* —— Navidad (tema seleccionable) —— */
+.pf-control-acceso__shell--navidad {
+  position: relative;
+  isolation: isolate;
+}
+
+.pf-control-acceso__shell--navidad.pf-control-acceso__shell--fullscreen
+  .pf-control-acceso__banner {
+  background: linear-gradient(
+    180deg,
+    rgba(185, 28, 28, 0.22) 0%,
+    rgba(22, 101, 52, 0.16) 48%,
+    transparent 100%
+  );
+  border-bottom-color: rgba(220, 38, 38, 0.35);
+}
+
+.pf-control-acceso__banner-eyebrow--navidad {
+  color: #f87171;
+  letter-spacing: 0.18em;
+}
+
+.pf-control-acceso__shell--navidad .pf-control-acceso__banner-titulo {
+  background: linear-gradient(90deg, #ffffff 0%, #fbbf24 40%, #ef4444 100%);
+  background-size: 180% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: pf-control-acceso-navidad-titulo 6s ease-in-out infinite;
+}
+
+.pf-control-acceso__navidad-ambient {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.pf-control-acceso__navidad-star {
+  position: absolute;
+  top: 4%;
+  right: 7%;
+  width: clamp(40px, 7vw, 72px);
+  height: auto;
+  opacity: 0.9;
+  filter: drop-shadow(0 0 18px rgba(251, 191, 36, 0.55));
+  animation: pf-control-acceso-navidad-logo 5.5s ease-in-out infinite;
+}
+
+.pf-control-acceso__navidad-snow {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.55) 0 1.5px, transparent 2px),
+    radial-gradient(circle at 38% 8%, rgba(255, 255, 255, 0.4) 0 1px, transparent 2px),
+    radial-gradient(circle at 64% 22%, rgba(255, 255, 255, 0.5) 0 1.5px, transparent 2px),
+    radial-gradient(circle at 82% 12%, rgba(255, 255, 255, 0.35) 0 1px, transparent 2px),
+    radial-gradient(circle at 24% 42%, rgba(255, 255, 255, 0.45) 0 1px, transparent 2px),
+    radial-gradient(circle at 72% 48%, rgba(255, 255, 255, 0.4) 0 1.5px, transparent 2px);
+  opacity: 0.55;
+  animation: pf-control-acceso-navidad-snow 12s linear infinite;
+}
+
+.pf-control-acceso__shell--navidad > .pf-control-acceso__banner,
+.pf-control-acceso__shell--navidad > .pf-control-acceso,
+.pf-control-acceso__shell--navidad > .pf-loading-overlay {
+  position: relative;
+  z-index: 1;
+}
+
+.pf-control-acceso__shell--navidad > .pf-control-acceso__fullscreen-btn {
+  position: absolute;
+  z-index: 5;
+}
+
+.pf-control-acceso__navidad-glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(52px);
+  opacity: 0.5;
+  animation: pf-control-acceso-navidad-glow 9s ease-in-out infinite;
+}
+
+.pf-control-acceso__navidad-glow--a {
+  width: min(44vw, 400px);
+  height: min(44vw, 400px);
+  top: -10%;
+  left: -8%;
+  background: radial-gradient(
+    circle,
+    rgba(220, 38, 38, 0.48) 0%,
+    transparent 72%
+  );
+}
+
+.pf-control-acceso__navidad-glow--b {
+  width: min(40vw, 360px);
+  height: min(40vw, 360px);
+  right: -6%;
+  bottom: 4%;
+  background: radial-gradient(
+    circle,
+    rgba(22, 163, 74, 0.42) 0%,
+    transparent 70%
+  );
+  animation-delay: -4s;
+}
+
+.pf-control-acceso__logo--navidad {
+  animation: pf-control-acceso-navidad-logo 4.5s ease-in-out infinite;
+  filter: drop-shadow(0 0 18px rgba(220, 38, 38, 0.3))
+    drop-shadow(0 0 28px rgba(251, 191, 36, 0.22));
+}
+
+.pf-control-acceso--navidad-ingreso {
+  position: relative;
+  overflow: hidden;
+}
+
+.pf-control-acceso__celebracion-flash--navidad {
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgba(220, 38, 38, 0.38) 0%,
+    rgba(22, 163, 74, 0.16) 45%,
+    transparent 72%
+  );
+}
+
+.pf-control-acceso__celebracion-anillo--navidad {
+  border: 2px solid rgba(251, 191, 36, 0.8);
+  box-shadow: 0 0 28px rgba(220, 38, 38, 0.4);
+}
+
+.pf-control-acceso__celebracion-hero--navidad {
+  filter: drop-shadow(0 8px 22px rgba(22, 163, 74, 0.45));
+}
+
+.pf-control-acceso__bienvenida-icono--navidad {
+  background: linear-gradient(135deg, #dc2626, #16a34a);
+  box-shadow:
+    0 0 0 0 rgba(220, 38, 38, 0.45),
+    0 10px 36px rgba(22, 163, 74, 0.35);
+  animation:
+    pf-control-acceso-navidad-check 0.55s cubic-bezier(0.34, 1.45, 0.64, 1) both,
+    pf-control-acceso-navidad-ring 1.4s ease-out 0.15s both;
+}
+
+.pf-control-acceso--navidad-ingreso .pf-control-acceso__bienvenida-etiqueta {
+  color: #f87171;
+}
+
+.pf-control-acceso__navidad-copy {
+  margin: 0;
+  max-width: 28rem;
+  font-size: clamp(0.95rem, 2.2vw, 1.1rem);
+  font-weight: 600;
+  line-height: 1.35;
+  color: #fbbf24;
+  animation: pf-control-acceso-fade-in 0.5s ease 0.12s both;
+}
+
+.pf-control-acceso__tema-icono--snow {
+  animation-name: pf-control-acceso-tema-snow;
+}
+
+@keyframes pf-control-acceso-navidad-titulo {
+  0%,
+  100% {
+    background-position: 0% center;
+  }
+  50% {
+    background-position: 100% center;
+  }
+}
+
+@keyframes pf-control-acceso-navidad-glow {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.6;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes pf-control-acceso-navidad-logo {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-4px) scale(1.03);
+  }
+}
+
+@keyframes pf-control-acceso-navidad-snow {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(28px);
+  }
+}
+
+@keyframes pf-control-acceso-tema-snow {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(8px) rotate(-10deg) scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-14px) rotate(12deg) scale(1.05);
+  }
+}
+
+@keyframes pf-control-acceso-navidad-check {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes pf-control-acceso-navidad-ring {
+  0% {
+    box-shadow:
+      0 0 0 0 rgba(220, 38, 38, 0.55),
+      0 10px 36px rgba(22, 163, 74, 0.4);
+  }
+  100% {
+    box-shadow:
+      0 0 0 28px rgba(220, 38, 38, 0),
+      0 10px 36px rgba(22, 163, 74, 0.35);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pf-control-acceso__shell--navidad .pf-control-acceso__banner-titulo,
+  .pf-control-acceso__navidad-glow,
+  .pf-control-acceso__navidad-snow,
+  .pf-control-acceso__logo--navidad,
+  .pf-control-acceso__bienvenida-icono--navidad,
+  .pf-control-acceso__navidad-copy,
+  .pf-control-acceso__navidad-star {
+    animation: none !important;
+  }
+
+  .pf-control-acceso__navidad-snow,
+  .pf-control-acceso__tema-icono--navidad {
+    display: none;
+  }
+
+  .pf-control-acceso__shell--navidad .pf-control-acceso__banner-titulo {
     color: #ffffff;
     background: none;
     -webkit-background-clip: unset;

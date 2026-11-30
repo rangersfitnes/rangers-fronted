@@ -11,6 +11,11 @@ import {
   HALLOWEEN_ICONOS_VUELO,
   ICONOS_AMOR,
   ICONOS_HALLOWEEN,
+  ICONOS_NAVIDAD,
+  NAVIDAD_ICONOS_BURST,
+  NAVIDAD_ICONOS_IDLE,
+  NAVIDAD_ICONOS_INGRESO,
+  NAVIDAD_ICONOS_VUELO,
 } from '../assets/images/temas/temaIconos.js'
 import LoadingOverlay from '../components/LoadingOverlay.jsx'
 import { registrarAsistencia } from '../services/asistenciasService.js'
@@ -41,7 +46,13 @@ function normalizarTemaAsistencia(valor) {
   const limpio = String(valor || '')
     .trim()
     .toLowerCase()
-  if (limpio === 'amor_amistad' || limpio === 'halloween') return limpio
+  if (
+    limpio === 'amor_amistad' ||
+    limpio === 'halloween' ||
+    limpio === 'navidad'
+  ) {
+    return limpio
+  }
   return TEMA_ASISTENCIA_DEFAULT
 }
 
@@ -675,6 +686,102 @@ function DecoracionHalloweenIngreso() {
   )
 }
 
+function DecoracionNavidadIdle() {
+  return (
+    <div className="pf-control-acceso__navidad-ambient" aria-hidden="true">
+      <div className="pf-control-acceso__navidad-glow pf-control-acceso__navidad-glow--a" />
+      <div className="pf-control-acceso__navidad-glow pf-control-acceso__navidad-glow--b" />
+      <div className="pf-control-acceso__navidad-snow" />
+      <img
+        src={ICONOS_NAVIDAD.star}
+        alt=""
+        className="pf-control-acceso__navidad-star"
+        draggable={false}
+      />
+      {NAVIDAD_ICONOS_IDLE.map((icono) => (
+        <img
+          key={icono.id}
+          src={icono.src}
+          alt=""
+          className={`pf-control-acceso__tema-icono pf-control-acceso__tema-icono--navidad pf-control-acceso__tema-icono--${icono.tipo}`}
+          style={{
+            left: icono.left,
+            top: icono.top,
+            width: icono.size,
+            height: icono.size,
+            animationDelay: icono.delay,
+            animationDuration: icono.duration,
+          }}
+          draggable={false}
+        />
+      ))}
+    </div>
+  )
+}
+
+function DecoracionNavidadIngreso() {
+  return (
+    <div className="pf-control-acceso__celebracion" aria-hidden="true">
+      <div className="pf-control-acceso__celebracion-flash pf-control-acceso__celebracion-flash--navidad" />
+      <div className="pf-control-acceso__celebracion-anillo pf-control-acceso__celebracion-anillo--navidad" />
+      <img
+        src={ICONOS_NAVIDAD.tree}
+        alt=""
+        className="pf-control-acceso__celebracion-hero pf-control-acceso__celebracion-hero--navidad"
+        draggable={false}
+      />
+      {NAVIDAD_ICONOS_BURST.map((icono) => (
+        <img
+          key={icono.id}
+          src={icono.src}
+          alt=""
+          className="pf-control-acceso__tema-icono pf-control-acceso__tema-icono--burst"
+          style={{
+            '--burst-x': `${Math.cos((icono.angle * Math.PI) / 180) * icono.dist}px`,
+            '--burst-y': `${Math.sin((icono.angle * Math.PI) / 180) * icono.dist}px`,
+            width: icono.size,
+            height: icono.size,
+            animationDelay: icono.delay,
+          }}
+          draggable={false}
+        />
+      ))}
+      {NAVIDAD_ICONOS_INGRESO.map((icono) => (
+        <img
+          key={icono.id}
+          src={icono.src}
+          alt=""
+          className="pf-control-acceso__tema-icono pf-control-acceso__tema-icono--caida pf-control-acceso__tema-icono--navidad"
+          style={{
+            left: icono.left,
+            width: icono.size,
+            height: icono.size,
+            animationDelay: icono.delay,
+            animationDuration: icono.duration,
+          }}
+          draggable={false}
+        />
+      ))}
+      {NAVIDAD_ICONOS_VUELO.map((icono) => (
+        <img
+          key={icono.id}
+          src={icono.src}
+          alt=""
+          className={`pf-control-acceso__tema-icono pf-control-acceso__tema-icono--vuelo pf-control-acceso__tema-icono--vuelo-${icono.from}`}
+          style={{
+            top: icono.top,
+            width: icono.size,
+            height: icono.size,
+            animationDelay: icono.delay,
+            animationDuration: icono.duration,
+          }}
+          draggable={false}
+        />
+      ))}
+    </div>
+  )
+}
+
 function BotonFullscreen({ fullscreen, onToggle, modoKiosco = false }) {
   return (
     <button
@@ -749,7 +856,8 @@ function VistaControlAcceso({
 
   const temaAmor = temaAsistencia === 'amor_amistad'
   const temaHalloween = temaAsistencia === 'halloween'
-  const temaEspecial = temaAmor || temaHalloween
+  const temaNavidad = temaAsistencia === 'navidad'
+  const temaEspecial = temaAmor || temaHalloween || temaNavidad
   const enReposo = !resultado && !pagoPendiente
   const mostrarDecoracionTema = temaEspecial && enReposo
   const celebrarIngresoTema =
@@ -854,7 +962,8 @@ function VistaControlAcceso({
       } else if (
         celebracionTema ||
         ((temaAsistencia === 'amor_amistad' ||
-          temaAsistencia === 'halloween') &&
+          temaAsistencia === 'halloween' ||
+          temaAsistencia === 'navidad') &&
           datos.tipo === 'admitido')
       ) {
         duracion = PANTALLA_TEMA_MS
@@ -937,12 +1046,19 @@ function VistaControlAcceso({
           celebrarIngresoTema && temaHalloween
             ? ' pf-control-acceso--halloween-ingreso'
             : ''
+        }${
+          celebrarIngresoTema && temaNavidad
+            ? ' pf-control-acceso--navidad-ingreso'
+            : ''
         }${celebrarIngresoTema ? ' pf-control-acceso--celebracion-activa' : ''}`}
         aria-live="polite"
       >
         {celebrarIngresoTema && temaAmor ? <DecoracionAmorIngreso /> : null}
         {celebrarIngresoTema && temaHalloween ? (
           <DecoracionHalloweenIngreso />
+        ) : null}
+        {celebrarIngresoTema && temaNavidad ? (
+          <DecoracionNavidadIngreso />
         ) : null}
         <div className="pf-control-acceso__bienvenida">
           <div
@@ -954,12 +1070,23 @@ function VistaControlAcceso({
               celebrarIngresoTema && temaHalloween
                 ? ' pf-control-acceso__bienvenida-icono--halloween'
                 : ''
+            }${
+              celebrarIngresoTema && temaNavidad
+                ? ' pf-control-acceso__bienvenida-icono--navidad'
+                : ''
             }`}
             aria-hidden="true"
           >
             {celebrarIngresoTema && temaHalloween ? (
               <img
                 src={ICONOS_HALLOWEEN.pumpkin}
+                alt=""
+                className="pf-control-acceso__bienvenida-emoji"
+                draggable={false}
+              />
+            ) : celebrarIngresoTema && temaNavidad ? (
+              <img
+                src={ICONOS_NAVIDAD.tree}
                 alt=""
                 className="pf-control-acceso__bienvenida-emoji"
                 draggable={false}
@@ -975,7 +1102,9 @@ function VistaControlAcceso({
               ? 'Ingreso admitido · Amor y amistad'
               : celebrarIngresoTema && temaHalloween
                 ? 'Ingreso admitido · Halloween'
-                : 'Ingreso admitido'}
+                : celebrarIngresoTema && temaNavidad
+                  ? 'Ingreso admitido · Navidad'
+                  : 'Ingreso admitido'}
           </p>
           <h1
             className={`pf-control-acceso__bienvenida-nombre${
@@ -995,6 +1124,12 @@ function VistaControlAcceso({
             <p className="pf-control-acceso__halloween-copy">
               {primerNombreAdmitido}, que el entrenamiento te dé miedo… de lo
               fuerte que vas.
+            </p>
+          ) : null}
+          {celebrarIngresoTema && temaNavidad ? (
+            <p className="pf-control-acceso__navidad-copy">
+              {primerNombreAdmitido}, ¡felices fiestas! Que el entrenamiento te
+              deje fuerte como el espíritu navideño.
             </p>
           ) : null}
           <p className="pf-control-acceso__bienvenida-plan">
@@ -1091,7 +1226,9 @@ function VistaControlAcceso({
       <section
         className={`pf-control-acceso${
           temaAmor ? ' pf-control-acceso--amor-idle' : ''
-        }${temaHalloween ? ' pf-control-acceso--halloween-idle' : ''}`}
+        }${temaHalloween ? ' pf-control-acceso--halloween-idle' : ''}${
+          temaNavidad ? ' pf-control-acceso--navidad-idle' : ''
+        }`}
       >
         <div className="pf-control-acceso__contenido">
           <div className="pf-control-acceso__entrada">
@@ -1100,7 +1237,9 @@ function VistaControlAcceso({
               alt="Rangers Box"
               className={`pf-control-acceso__logo${
                 temaAmor ? ' pf-control-acceso__logo--amor' : ''
-              }${temaHalloween ? ' pf-control-acceso__logo--halloween' : ''}`}
+              }${temaHalloween ? ' pf-control-acceso__logo--halloween' : ''}${
+                temaNavidad ? ' pf-control-acceso__logo--navidad' : ''
+              }`}
             />
 
             <label className="pf-control-acceso__field">
@@ -1144,12 +1283,15 @@ function VistaControlAcceso({
         fullscreen || modoKiosco ? ' pf-control-acceso__shell--fullscreen' : ''
       }${modoKiosco ? ' pf-control-acceso__shell--kiosco' : ''}${
         temaAmor ? ' pf-control-acceso__shell--amor' : ''
-      }${temaHalloween ? ' pf-control-acceso__shell--halloween' : ''}`}
+      }${temaHalloween ? ' pf-control-acceso__shell--halloween' : ''}${
+        temaNavidad ? ' pf-control-acceso__shell--navidad' : ''
+      }`}
     >
       {mostrarDecoracionTema && temaAmor ? <DecoracionAmorIdle /> : null}
       {mostrarDecoracionTema && temaHalloween ? (
         <DecoracionHalloweenIdle />
       ) : null}
+      {mostrarDecoracionTema && temaNavidad ? <DecoracionNavidadIdle /> : null}
 
       {enReposo ? (
         <header className="pf-control-acceso__banner" aria-label="Bienvenida">
@@ -1172,6 +1314,18 @@ function VistaControlAcceso({
               </p>
               <h1 className="pf-control-acceso__banner-titulo">
                 Noche de entrenamiento
+              </h1>
+              <p className="pf-control-acceso__banner-sub">
+                Registra aquí tu asistencia
+              </p>
+            </>
+          ) : temaNavidad ? (
+            <>
+              <p className="pf-control-acceso__banner-eyebrow pf-control-acceso__banner-eyebrow--navidad">
+                Navidad en Rangers
+              </p>
+              <h1 className="pf-control-acceso__banner-titulo">
+                Entrena con espíritu festivo
               </h1>
               <p className="pf-control-acceso__banner-sub">
                 Registra aquí tu asistencia

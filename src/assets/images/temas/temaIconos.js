@@ -13,6 +13,15 @@ import glowingStar from './amor/glowing-star.svg'
 import heart from './amor/heart.svg'
 import sparkles from './amor/sparkles.svg'
 import twoHearts from './amor/two-hearts.svg'
+import bell from './navidad/bell.svg'
+import candyCane from './navidad/candy-cane.svg'
+import gift from './navidad/gift.svg'
+import ornament from './navidad/ornament.svg'
+import santaHat from './navidad/santa-hat.svg'
+import snowflake from './navidad/snowflake.svg'
+import snowman from './navidad/snowman.svg'
+import starNavidad from './navidad/star.svg'
+import tree from './navidad/tree.svg'
 
 export const ICONOS_HALLOWEEN = {
   bat,
@@ -33,6 +42,18 @@ export const ICONOS_AMOR = {
   heart,
   sparkles,
   twoHearts,
+}
+
+export const ICONOS_NAVIDAD = {
+  bell,
+  candyCane,
+  gift,
+  ornament,
+  santaHat,
+  snowflake,
+  snowman,
+  star: starNavidad,
+  tree,
 }
 
 /** Iconos flotantes para ambient idle de Halloween. */
@@ -132,4 +153,58 @@ export const AMOR_ICONOS_SUBIDA = [
   { id: 'amor-up-3', src: heart, left: '55%', delay: '0.22s', duration: '2s', size: 24 },
   { id: 'amor-up-4', src: sparkles, left: '72%', delay: '0.4s', duration: '2.4s', size: 26 },
   { id: 'amor-up-5', src: glowingStar, left: '88%', delay: '0.28s', duration: '2.2s', size: 24 },
+]
+
+/** Iconos flotantes para ambient idle de Navidad. */
+export const NAVIDAD_ICONOS_IDLE = [
+  { id: 'nv-tree-1', src: tree, tipo: 'tree', left: '8%', top: '16%', size: 44, delay: '0s', duration: '9s' },
+  { id: 'nv-snow-1', src: snowflake, tipo: 'snow', left: '78%', top: '12%', size: 28, delay: '0.6s', duration: '7.5s' },
+  { id: 'nv-gift-1', src: gift, tipo: 'gift', left: '14%', top: '68%', size: 34, delay: '1.1s', duration: '10s' },
+  { id: 'nv-hat-1', src: santaHat, tipo: 'hat', left: '84%', top: '58%', size: 32, delay: '0.4s', duration: '8.5s' },
+  { id: 'nv-cane-1', src: candyCane, tipo: 'cane', left: '58%', top: '22%', size: 30, delay: '1.5s', duration: '11s' },
+  { id: 'nv-orn-1', src: ornament, tipo: 'ornament', left: '40%', top: '74%', size: 28, delay: '1.9s', duration: '9.5s' },
+  { id: 'nv-bell-1', src: bell, tipo: 'bell', left: '52%', top: '46%', size: 30, delay: '2.3s', duration: '8s' },
+  { id: 'nv-star-1', src: starNavidad, tipo: 'star', left: '28%', top: '34%', size: 24, delay: '0.8s', duration: '7s' },
+  { id: 'nv-snowman-1', src: snowman, tipo: 'snowman', left: '70%', top: '76%', size: 34, delay: '1.7s', duration: '10.5s' },
+  { id: 'nv-snow-2', src: snowflake, tipo: 'snow', left: '90%', top: '30%', size: 20, delay: '1.2s', duration: '9s' },
+  { id: 'nv-gift-2', src: gift, tipo: 'gift', left: '36%', top: '12%', size: 22, delay: '2.6s', duration: '8.2s' },
+  { id: 'nv-star-2', src: starNavidad, tipo: 'star', left: '6%', top: '48%', size: 20, delay: '1.4s', duration: '9.8s' },
+]
+
+/** Iconos que caen al admitir ingreso (Navidad / nieve). */
+export const NAVIDAD_ICONOS_INGRESO = [
+  { id: 'nv-in-1', src: snowflake, left: '10%', delay: '0s', duration: '1.7s', size: 22 },
+  { id: 'nv-in-2', src: gift, left: '22%', delay: '0.08s', duration: '1.5s', size: 26 },
+  { id: 'nv-in-3', src: tree, left: '34%', delay: '0.12s', duration: '1.75s', size: 30 },
+  { id: 'nv-in-4', src: ornament, left: '46%', delay: '0.05s', duration: '1.55s', size: 24 },
+  { id: 'nv-in-5', src: candyCane, left: '58%', delay: '0.18s', duration: '1.65s', size: 24 },
+  { id: 'nv-in-6', src: starNavidad, left: '70%', delay: '0.1s', duration: '1.5s', size: 22 },
+  { id: 'nv-in-7', src: bell, left: '82%', delay: '0.22s', duration: '1.8s', size: 26 },
+  { id: 'nv-in-8', src: snowflake, left: '16%', delay: '0.15s', duration: '1.4s', size: 18 },
+  { id: 'nv-in-9', src: santaHat, left: '52%', delay: '0.28s', duration: '1.7s', size: 26 },
+  { id: 'nv-in-10', src: snowman, left: '64%', delay: '0.2s', duration: '1.65s', size: 28 },
+  { id: 'nv-in-11', src: snowflake, left: '40%', delay: '0.25s', duration: '1.55s', size: 20 },
+  { id: 'nv-in-12', src: gift, left: '88%', delay: '0.14s', duration: '1.7s', size: 24 },
+]
+
+/** Explosión radial al admitir (Navidad). */
+export const NAVIDAD_ICONOS_BURST = [
+  { id: 'nv-b-1', src: tree, angle: -20, dist: 140, delay: '0.05s', size: 38 },
+  { id: 'nv-b-2', src: snowflake, angle: 25, dist: 160, delay: '0.08s', size: 28 },
+  { id: 'nv-b-3', src: gift, angle: -55, dist: 130, delay: '0.1s', size: 34 },
+  { id: 'nv-b-4', src: starNavidad, angle: 70, dist: 150, delay: '0.06s', size: 30 },
+  { id: 'nv-b-5', src: candyCane, angle: -100, dist: 125, delay: '0.12s', size: 28 },
+  { id: 'nv-b-6', src: ornament, angle: 110, dist: 135, delay: '0.09s', size: 28 },
+  { id: 'nv-b-7', src: bell, angle: -145, dist: 145, delay: '0.14s', size: 32 },
+  { id: 'nv-b-8', src: santaHat, angle: 155, dist: 120, delay: '0.11s', size: 30 },
+  { id: 'nv-b-9', src: snowman, angle: 0, dist: 170, delay: '0.07s', size: 36 },
+  { id: 'nv-b-10', src: snowflake, angle: 180, dist: 155, delay: '0.15s', size: 26 },
+]
+
+/** Copos / estrellas que cruzan (Navidad). */
+export const NAVIDAD_ICONOS_VUELO = [
+  { id: 'nv-v-1', src: snowflake, from: 'left', top: '16%', delay: '0.2s', duration: '2.3s', size: 26 },
+  { id: 'nv-v-2', src: starNavidad, from: 'right', top: '30%', delay: '0.35s', duration: '2.1s', size: 28 },
+  { id: 'nv-v-3', src: snowflake, from: 'left', top: '56%', delay: '0.5s', duration: '2.5s', size: 22 },
+  { id: 'nv-v-4', src: santaHat, from: 'right', top: '70%', delay: '0.4s', duration: '2.4s', size: 30 },
 ]

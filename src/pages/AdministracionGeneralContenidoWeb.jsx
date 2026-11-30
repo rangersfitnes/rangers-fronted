@@ -4,6 +4,8 @@ import {
   AMOR_ICONOS_IDLE,
   HALLOWEEN_ICONOS_IDLE,
   ICONOS_HALLOWEEN,
+  ICONOS_NAVIDAD,
+  NAVIDAD_ICONOS_IDLE,
 } from '../assets/images/temas/temaIconos.js'
 import LoadingOverlay from '../components/LoadingOverlay.jsx'
 import { useToast } from '../components/Toast.jsx'
@@ -35,16 +37,25 @@ const TEMAS_FALLBACK = [
     descripcion:
       'Tema naranja y púrpura con fantasmas, calaveras, murciélagos, telarañas y más.',
   },
+  {
+    id: 'navidad',
+    etiqueta: 'Navidad',
+    descripcion:
+      'Tema rojo, verde y dorado con árbol, nieve, regalos, gorro y más.',
+  },
 ]
 
 function VistaPreviaTemaAsistencia({ tema }) {
   const esAmor = tema === 'amor_amistad'
   const esHalloween = tema === 'halloween'
+  const esNavidad = tema === 'navidad'
   const iconosPreview = esHalloween
     ? HALLOWEEN_ICONOS_IDLE.slice(0, 7)
-    : esAmor
-      ? AMOR_ICONOS_IDLE.slice(0, 6)
-      : []
+    : esNavidad
+      ? NAVIDAD_ICONOS_IDLE.slice(0, 7)
+      : esAmor
+        ? AMOR_ICONOS_IDLE.slice(0, 6)
+        : []
 
   const banner = esAmor
     ? {
@@ -60,18 +71,27 @@ function VistaPreviaTemaAsistencia({ tema }) {
           sub: 'Registra aquí tu asistencia',
           eyebrowClass: 'pf-control-acceso__banner-eyebrow--halloween',
         }
-      : {
-          eyebrow: 'Bienvenido',
-          titulo: 'Registra aquí tu asistencia',
-          sub: '',
-          eyebrowClass: '',
-        }
+      : esNavidad
+        ? {
+            eyebrow: 'Navidad en Rangers',
+            titulo: 'Entrena con espíritu festivo',
+            sub: 'Registra aquí tu asistencia',
+            eyebrowClass: 'pf-control-acceso__banner-eyebrow--navidad',
+          }
+        : {
+            eyebrow: 'Bienvenido',
+            titulo: 'Registra aquí tu asistencia',
+            sub: '',
+            eyebrowClass: '',
+          }
 
   return (
     <div
       className={`ag-contenido-web__tema-preview pf-control-acceso__shell pf-control-acceso__shell--fullscreen${
         esAmor ? ' pf-control-acceso__shell--amor' : ''
-      }${esHalloween ? ' pf-control-acceso__shell--halloween' : ''}`}
+      }${esHalloween ? ' pf-control-acceso__shell--halloween' : ''}${
+        esNavidad ? ' pf-control-acceso__shell--navidad' : ''
+      }`}
       aria-hidden="true"
     >
       {esAmor ? (
@@ -141,6 +161,37 @@ function VistaPreviaTemaAsistencia({ tema }) {
         </div>
       ) : null}
 
+      {esNavidad ? (
+        <div className="pf-control-acceso__navidad-ambient">
+          <div className="pf-control-acceso__navidad-glow pf-control-acceso__navidad-glow--a" />
+          <div className="pf-control-acceso__navidad-glow pf-control-acceso__navidad-glow--b" />
+          <div className="pf-control-acceso__navidad-snow" />
+          <img
+            src={ICONOS_NAVIDAD.star}
+            alt=""
+            className="pf-control-acceso__navidad-star"
+            draggable={false}
+          />
+          {iconosPreview.map((icono) => (
+            <img
+              key={icono.id}
+              src={icono.src}
+              alt=""
+              className={`pf-control-acceso__tema-icono pf-control-acceso__tema-icono--navidad pf-control-acceso__tema-icono--${icono.tipo}`}
+              style={{
+                left: icono.left,
+                top: icono.top,
+                width: Math.max(16, Math.round(icono.size * 0.7)),
+                height: Math.max(16, Math.round(icono.size * 0.7)),
+                animationDelay: icono.delay,
+                animationDuration: icono.duration,
+              }}
+              draggable={false}
+            />
+          ))}
+        </div>
+      ) : null}
+
       <header className="pf-control-acceso__banner">
         <p
           className={`pf-control-acceso__banner-eyebrow${
@@ -158,7 +209,9 @@ function VistaPreviaTemaAsistencia({ tema }) {
       <section
         className={`pf-control-acceso${
           esAmor ? ' pf-control-acceso--amor-idle' : ''
-        }${esHalloween ? ' pf-control-acceso--halloween-idle' : ''}`}
+        }${esHalloween ? ' pf-control-acceso--halloween-idle' : ''}${
+          esNavidad ? ' pf-control-acceso--navidad-idle' : ''
+        }`}
       >
         <div className="pf-control-acceso__contenido">
           <div className="pf-control-acceso__entrada">
@@ -167,7 +220,9 @@ function VistaPreviaTemaAsistencia({ tema }) {
               alt=""
               className={`pf-control-acceso__logo${
                 esAmor ? ' pf-control-acceso__logo--amor' : ''
-              }${esHalloween ? ' pf-control-acceso__logo--halloween' : ''}`}
+              }${esHalloween ? ' pf-control-acceso__logo--halloween' : ''}${
+                esNavidad ? ' pf-control-acceso__logo--navidad' : ''
+              }`}
             />
             <div className="ag-contenido-web__tema-preview-field">
               <span className="pf-control-acceso__label">Número de cédula</span>

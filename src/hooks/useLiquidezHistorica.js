@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { obtenerLiquidezHistorica } from '../services/reportesFinancierosService.js'
 
-const INTERVALO_LIQUIDEZ_MS = 20_000
+// Antes 20s: cada poll releía todo el historial de caja/clases.
+const INTERVALO_LIQUIDEZ_MS = 90_000
 
 export function useLiquidezHistorica({ activo = true, intervaloMs = INTERVALO_LIQUIDEZ_MS } = {}) {
   const [liquidez, setLiquidez] = useState(null)
