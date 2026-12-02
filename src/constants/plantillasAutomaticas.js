@@ -109,7 +109,7 @@ HECHOS PARA RESISTIR. ENTRENADOS PARA VENCER. 🧡🖤`,
     id: 'entrenamiento-proximo-dia',
     nombre: 'Entrenamiento del próximo día',
     descripcion:
-      'Se envía todos los días a las 7:00 p. m. (Colombia) al grupo Rangers box 🔥🔥 con el cronograma de clases del día siguiente (clases grupales).',
+      'Se envía todos los días a las 7:00 p. m. (Colombia) al grupo Rangers Hybrid Club con el cronograma de clases del día siguiente (clases grupales).',
     contenidoPorDefecto: `🔥 *RANGERS BOX | CLASES DE MAÑANA* 🔥
 
 ¡Rangers! 💪 Mañana tenemos:

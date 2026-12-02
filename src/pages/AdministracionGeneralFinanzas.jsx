@@ -8,6 +8,7 @@ import VistaReportesFinancieros from './AdministracionGeneralReportesFinancieros
 import FinanzasResumenIngresosEgresos from './FinanzasResumenIngresosEgresos.jsx'
 import FinanzasRegistrarSalidas from './FinanzasRegistrarSalidas.jsx'
 import FinanzasTraspasos from './FinanzasTraspasos.jsx'
+import FinanzasGastosMensuales from './FinanzasGastosMensuales.jsx'
 import './AdministracionGeneral.css'
 
 const FINANZAS_CARDS = [
@@ -22,6 +23,13 @@ const FINANZAS_CARDS = [
     titulo: 'Registrar salidas',
     descripcion: 'Registra egresos, gastos operativos y pagos salientes del box.',
     icono: '↘',
+  },
+  {
+    id: 'gastos-mensuales',
+    titulo: 'Gastos mensuales fijos',
+    descripcion:
+      'Arriendo, servicios, internet y otros costos fijos del mes con su valor.',
+    icono: '📅',
   },
   {
     id: 'traspasos',
@@ -119,6 +127,10 @@ function VistaFinanzas() {
 
   if (seccion === 'salidas') {
     return <FinanzasRegistrarSalidas onVolver={volver} />
+  }
+
+  if (seccion === 'gastos-mensuales') {
+    return <FinanzasGastosMensuales onVolver={volver} />
   }
 
   if (seccion === 'traspasos') {

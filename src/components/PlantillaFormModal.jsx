@@ -472,7 +472,7 @@ function PlantillaFormModal({
             </span>
             <p className="plantilla-form__preview-meta">
               Se enviará al grupo de WhatsApp{' '}
-              <strong>{preview?.nombreGrupo || 'Rangers box 🔥🔥'}</strong>
+              <strong>{preview?.nombreGrupo || 'Rangers Hybrid Club'}</strong>
               {preview?.diaLabel ? (
                 <>
                   {' '}

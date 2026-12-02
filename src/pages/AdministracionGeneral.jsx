@@ -922,7 +922,7 @@ function VistaEventos() {
         onConfirm={handleIniciarBarridoGrupo}
         title="Enviar link del grupo"
         message={
-          'Se enviará por WhatsApp el enlace del grupo Rangers box 🔥🔥 a todos los usuarios existentes que tengan celular registrado. El proceso se ejecutará en segundo plano con pausas entre envíos.'
+          'Se enviará por WhatsApp el enlace del grupo Rangers Hybrid Club a todos los usuarios existentes que tengan celular registrado. El proceso se ejecutará en segundo plano con pausas entre envíos.'
         }
         confirmLabel="Iniciar barrido"
         loading={iniciandoBarridoGrupo}
