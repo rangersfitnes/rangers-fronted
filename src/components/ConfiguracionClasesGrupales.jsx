@@ -99,22 +99,61 @@ function ConfiguracionClasesGrupales() {
   }
 
   const agregarClaseAlDia = (diaKey) => {
-    setDias((prev) => ({
-      ...prev,
-      [diaKey]: {
-        ...prev[diaKey],
-        clases: [
-          ...prev[diaKey].clases,
-          {
-            id: generarIdClase(),
-            nombre: '',
-            descripcion: '',
-            horaInicio: '',
-            orden: prev[diaKey].clases.length,
-          },
-        ],
-      },
-    }))
+    setDias((prev) => {
+      const actuales = prev[diaKey]?.clases ?? []
+      if (actuales.length >= 24) return prev
+      return {
+        ...prev,
+        [diaKey]: {
+          ...prev[diaKey],
+          clases: [
+            ...actuales,
+            {
+              id: generarIdClase(),
+              nombre: '',
+              descripcion: '',
+              horaInicio: '',
+              orden: actuales.length,
+            },
+          ],
+        },
+      }
+    })
+  }
+
+  const duplicarClase = (diaKey, claseId) => {
+    const bloque = dias[diaKey]
+    if (!bloque) return
+    if (bloque.clases.length >= 24) {
+      toast.error('Máximo 24 clases por día')
+      return
+    }
+
+    const idx = bloque.clases.findIndex((c) => c.id === claseId)
+    if (idx < 0) return
+
+    const origen = bloque.clases[idx]
+    const copia = {
+      ...origen,
+      id: generarIdClase(),
+    }
+
+    setDias((prev) => {
+      const actual = prev[diaKey]
+      if (!actual) return prev
+
+      const clases = [
+        ...actual.clases.slice(0, idx + 1),
+        copia,
+        ...actual.clases.slice(idx + 1),
+      ].map((c, i) => ({ ...c, orden: i }))
+
+      return {
+        ...prev,
+        [diaKey]: { ...actual, clases },
+      }
+    })
+    toast.success('Clase duplicada. Cambia la hora u otros datos y guarda el cronograma.')
   }
 
   const quitarDia = (diaKey) => {
@@ -230,13 +269,22 @@ function ConfiguracionClasesGrupales() {
                       <span className="pf-clases-grupales__card-num">
                         Clase {index + 1}
                       </span>
-                      <button
-                        type="button"
-                        className="pf-clases-grupales__quitar"
-                        onClick={() => quitarClase(diaMeta.key, clase.id)}
-                      >
-                        Eliminar
-                      </button>
+                      <div className="pf-clases-grupales__card-actions">
+                        <button
+                          type="button"
+                          className="pf-clases-grupales__duplicar"
+                          onClick={() => duplicarClase(diaMeta.key, clase.id)}
+                        >
+                          Duplicar
+                        </button>
+                        <button
+                          type="button"
+                          className="pf-clases-grupales__quitar"
+                          onClick={() => quitarClase(diaMeta.key, clase.id)}
+                        >
+                          Eliminar
+                        </button>
+                      </div>
                     </div>
 
                     <label className="pf-clases-grupales__campo">
