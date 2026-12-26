@@ -50,6 +50,18 @@
   color: #d4d4d4;
 }
 
+.clases-semana__cta-agendar {
+  margin-top: 1.15rem;
+}
+
+.clases-semana__dia-horarios {
+  margin: 0.35rem 0 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #fdba74;
+  line-height: 1.35;
+}
+
 .clases-semana__fecha {
   color: #a3a3a3;
 }
@@ -178,6 +190,33 @@
   font-size: 0.8rem;
   line-height: 1.5;
   color: #a3a3a3;
+}
+
+.clases-semana__item-hora--dia {
+  color: #a3a3a3;
+  background-color: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.clases-semana__reservar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-top: 0.55rem;
+  min-height: 40px;
+  padding: 0.45rem 0.65rem;
+  border-radius: 10px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  text-align: center;
+  color: #fff;
+  background: linear-gradient(135deg, #f97316, #ea580c);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 6px 18px rgba(234, 88, 12, 0.35);
 }
 
 @media (min-width: 900px) {

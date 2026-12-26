@@ -30,6 +30,18 @@
   scrollbar-color: #f97316 rgba(255, 255, 255, 0.08);
 }
 
+.clases-page__agendar-float {
+  padding: 0.65rem 1rem 0;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+@media (min-width: 640px) {
+  .clases-page__agendar-float {
+    padding: 0.85rem 1.5rem 0;
+  }
+}
+
 .clases-page__tabs {
   position: sticky;
   top: 0;

@@ -222,6 +222,18 @@
   background-color: #f97316;
 }
 
+.hero__agendar-clases {
+  align-self: flex-start;
+  width: min(100%, 420px);
+  margin-top: 0.65rem;
+  margin-bottom: 0.5rem;
+}
+
+.hero__agendar-clases--guest {
+  margin-top: 1rem;
+  margin-bottom: 0.75rem;
+}
+
 .hero__action-btns {
   align-self: flex-start;
   display: grid;

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { linkAgendaClase } from '../utils/agendaFechas.js'
 import { useEffect, useState } from 'react'
 import LoadingOverlay from './LoadingOverlay.jsx'
 import { obtenerClasesHoy } from '../services/clasesHoyService.js'
@@ -101,12 +102,32 @@ function ClasesHoy() {
                   {clase.descripcion ? (
                     <p className="clases-hoy__item-desc">{clase.descripcion}</p>
                   ) : null}
+                  {datos?.fecha ? (
+                    <Link
+                      to={linkAgendaClase({
+                        fecha: datos.fecha,
+                        claseId: clase.id,
+                      })}
+                      className="clases-hoy__reservar"
+                    >
+                      Reservar
+                      {clase.horaInicio
+                        ? ` · ${formatearHora12(clase.horaInicio)}`
+                        : ''}
+                    </Link>
+                  ) : null}
                 </li>
               ))}
             </ul>
           )}
 
           <footer className="clases-hoy__footer">
+            <Link
+              to={linkAgendaClase({ fecha: datos?.fecha })}
+              className="clases-hoy__link-agenda"
+            >
+              Agendar asistencia hoy
+            </Link>
             <Link to="/clases" className="clases-hoy__link-semana">
               Ver cronograma semanal
             </Link>

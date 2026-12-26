@@ -1,35 +1,29 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useToast } from './Toast.jsx'
 import LoadingOverlay from './LoadingOverlay.jsx'
 import { useUsuario } from '../contexts/UsuarioContext.jsx'
 import { esUsuarioCliente } from '../utils/usuarioRol.js'
+import { obtenerClasesSemana } from '../services/clasesHoyService.js'
 import {
   agendarClaseGrupal,
   cancelarAgendaClase,
   obtenerAgendaClasesDia,
   obtenerMiElegibilidadAgenda,
 } from '../services/agendaClasesService.js'
+import {
+  diaSemanaDesdeFechaIso,
+  formatearHora12,
+  hoyIsoColombia,
+  ordenarClasesPorHora,
+  resumenHorariosDia,
+  sumarDiasIso,
+} from '../utils/agendaFechas.js'
 import './AgendaClasesPanel.css'
 
 const DIAS_ADELANTE = 14
 
-function hoyIsoColombia() {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'America/Bogota',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(new Date())
-}
-
-function sumarDiasIso(fechaIso, dias) {
-  const [y, m, d] = fechaIso.split('-').map(Number)
-  const utc = Date.UTC(y, m - 1, d) + dias * 86400000
-  return new Date(utc).toISOString().slice(0, 10)
-}
-
-function etiquetaDiaCorto(fechaIso, hoy) {
+function etiquetaDiaCortoLocal(fechaIso, hoy) {
   if (fechaIso === hoy) return 'Hoy'
   const [y, m, d] = fechaIso.split('-').map(Number)
   const fecha = new Date(Date.UTC(y, m - 1, d, 12))
@@ -41,31 +35,17 @@ function etiquetaDiaCorto(fechaIso, hoy) {
   })
 }
 
-function formatearHora12(hora24) {
-  if (!hora24 || !/^\d{2}:\d{2}$/.test(hora24)) return null
-  const [hStr, mStr] = hora24.split(':')
-  let h = Number(hStr)
-  const periodo = h >= 12 ? 'p.m.' : 'a.m.'
-  if (h === 0) h = 12
-  else if (h > 12) h -= 12
-  return `${h}:${mStr} ${periodo}`
-}
-
-function inicialesNombre(nombre) {
-  const partes = String(nombre || '')
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-  if (!partes.length) return '?'
-  return partes
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase() || '')
-    .join('')
+function textoReservas(asistentes) {
+  if (!asistentes?.length) return 'Sin reservas'
+  const nombres = asistentes.map((a) => a.nombre).filter(Boolean)
+  if (nombres.length <= 3) return nombres.join(', ')
+  return `${nombres.slice(0, 2).join(', ')} +${nombres.length - 2}`
 }
 
 function AgendaClasesPanel() {
   const toast = useToast()
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const { usuario } = useUsuario()
   const esAtleta = esUsuarioCliente(usuario)
 
@@ -74,11 +54,52 @@ function AgendaClasesPanel() {
     return Array.from({ length: DIAS_ADELANTE + 1 }, (_, i) => sumarDiasIso(hoy, i))
   }, [hoy])
 
-  const [fecha, setFecha] = useState(hoy)
+  const fechaQuery = searchParams.get('fecha')
+  const claseQuery = searchParams.get('clase')
+
+  const [fecha, setFecha] = useState(() => {
+    if (fechaQuery && /^\d{4}-\d{2}-\d{2}$/.test(fechaQuery)) return fechaQuery
+    return hoy
+  })
   const [agenda, setAgenda] = useState(null)
   const [elegibilidad, setElegibilidad] = useState(null)
+  const [cronogramaPorDia, setCronogramaPorDia] = useState({})
   const [cargando, setCargando] = useState(true)
   const [accionId, setAccionId] = useState(null)
+  const [claseDestacada, setClaseDestacada] = useState(claseQuery || null)
+  const scrollHecho = useRef(false)
+
+  useEffect(() => {
+    if (fechaQuery && /^\d{4}-\d{2}-\d{2}$/.test(fechaQuery)) {
+      setFecha(fechaQuery)
+    }
+    if (claseQuery) setClaseDestacada(claseQuery)
+    scrollHecho.current = false
+  }, [fechaQuery, claseQuery])
+
+  useEffect(() => {
+    const controller = new AbortController()
+    obtenerClasesSemana(undefined, { signal: controller.signal })
+      .then((data) => {
+        const map = {}
+        ;(data?.semana || []).forEach((dia) => {
+          map[dia.dia] = dia.clases || []
+        })
+        setCronogramaPorDia(map)
+      })
+      .catch(() => {})
+    return () => controller.abort()
+  }, [])
+
+  const resumenPorFecha = useMemo(() => {
+    const out = {}
+    fechasDisponibles.forEach((f) => {
+      const diaKey = diaSemanaDesdeFechaIso(f)
+      const clases = diaKey ? cronogramaPorDia[diaKey] || [] : []
+      out[f] = resumenHorariosDia(clases)
+    })
+    return out
+  }, [fechasDisponibles, cronogramaPorDia])
 
   const cargar = useCallback(async (signal) => {
     setCargando(true)
@@ -104,6 +125,22 @@ function AgendaClasesPanel() {
     cargar(controller.signal)
     return () => controller.abort()
   }, [cargar])
+
+  const clases = useMemo(
+    () => ordenarClasesPorHora(agenda?.clases ?? []),
+    [agenda?.clases],
+  )
+
+  useEffect(() => {
+    if (!claseDestacada || cargando || scrollHecho.current) return
+    const el = document.getElementById(`agenda-clase-${claseDestacada}`)
+    if (el) {
+      scrollHecho.current = true
+      window.setTimeout(() => {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      }, 120)
+    }
+  }, [claseDestacada, cargando, clases])
 
   const irLogin = () => {
     navigate('/login', { state: { redirectTo: '/clases/agenda' } })
@@ -149,14 +186,12 @@ function AgendaClasesPanel() {
     }
   }
 
-  const clases = agenda?.clases ?? []
-
   return (
     <div className="agenda-clases">
       <header className="agenda-clases__intro">
         <h2 className="agenda-clases__title">Agendar asistencia</h2>
         <p className="agenda-clases__lead">
-          Elige la clase grupal del día. Todos pueden ver quién ya confirmó asistencia.
+          Elige el día, revisa quién reservó cada horario y confirma tu cupo.
         </p>
       </header>
 
@@ -217,16 +252,32 @@ function AgendaClasesPanel() {
       <div className="agenda-clases__dias-scroll" role="tablist" aria-label="Elegir día">
         {fechasDisponibles.map((f) => {
           const activo = f === fecha
+          const resumen = resumenPorFecha[f]
           return (
             <button
               key={f}
               type="button"
               role="tab"
               aria-selected={activo}
-              className={`agenda-clases__dia-chip ${activo ? 'is-active' : ''}`}
-              onClick={() => setFecha(f)}
+              className={`agenda-clases__dia-chip ${activo ? 'is-active' : ''} ${
+                resumen?.vacio ? 'is-sin-clases' : ''
+              }`}
+              onClick={() => {
+                setFecha(f)
+                setClaseDestacada(null)
+                scrollHecho.current = false
+              }}
             >
-              <span className="agenda-clases__dia-chip-main">{etiquetaDiaCorto(f, hoy)}</span>
+              <span className="agenda-clases__dia-chip-main">
+                {etiquetaDiaCortoLocal(f, hoy)}
+              </span>
+              {resumen?.vacio ? (
+                <span className="agenda-clases__dia-chip-horas">Sin clases</span>
+              ) : resumen?.horas?.length ? (
+                <span className="agenda-clases__dia-chip-horas">{resumen.texto}</span>
+              ) : (
+                <span className="agenda-clases__dia-chip-horas">{resumen?.texto}</span>
+              )}
             </button>
           )
         })}
@@ -242,119 +293,110 @@ function AgendaClasesPanel() {
         </p>
       ) : null}
 
-      <ul className="agenda-clases__lista">
-        {clases.map((clase) => {
-          const hora = formatearHora12(clase.horaInicio)
-          const ocupado = Boolean(clase.miReservaId)
-          const agendando = accionId === clase.id
-          const cancelando = accionId === clase.miReservaId
+      {clases.length > 0 ? (
+        <div className="agenda-clases__tabla-wrap">
+          <div className="agenda-clases__tabla-head" aria-hidden="true">
+            <span>Hora</span>
+            <span>Clase</span>
+            <span>Atletas reservados</span>
+            <span>Acción</span>
+          </div>
+          <ul className="agenda-clases__tabla">
+            {clases.map((clase) => {
+              const hora = formatearHora12(clase.horaInicio)
+              const horaCorta = hora || 'Todo el día'
+              const ocupado = Boolean(clase.miReservaId)
+              const agendando = accionId === clase.id
+              const cancelando = accionId === clase.miReservaId
+              const destacada = claseDestacada === clase.id
+              const reservas = textoReservas(clase.asistentes)
+              const total = clase.totalAsistentes ?? 0
 
-          return (
-            <li key={clase.id} className="agenda-clases__card">
-              <div className="agenda-clases__card-head">
-                <div>
-                  <h3 className="agenda-clases__card-title">
-                    {clase.nombre || 'Clase grupal'}
-                  </h3>
-                  {hora ? (
-                    <span className="agenda-clases__card-hora">{hora}</span>
-                  ) : (
-                    <span className="agenda-clases__card-hora agenda-clases__card-hora--dia">
-                      Programación del día
+              return (
+                <li
+                  key={clase.id}
+                  id={`agenda-clase-${clase.id}`}
+                  className={`agenda-clases__fila${
+                    destacada ? ' is-highlight' : ''
+                  }${ocupado ? ' is-mia' : ''}`}
+                >
+                  <div className="agenda-clases__col agenda-clases__col--hora">
+                    <time dateTime={clase.horaInicio || undefined}>{horaCorta}</time>
+                  </div>
+
+                  <div className="agenda-clases__col agenda-clases__col--clase">
+                    <p className="agenda-clases__nombre">
+                      {clase.nombre || 'Clase grupal'}
+                    </p>
+                    {total > 0 ? (
+                      <span className="agenda-clases__contador">
+                        {total}
+                        {' '}
+                        reserva{total === 1 ? '' : 's'}
+                      </span>
+                    ) : null}
+                  </div>
+
+                  <div className="agenda-clases__col agenda-clases__col--reservas">
+                    <span className="agenda-clases__reservas-texto" title={reservas}>
+                      {reservas}
                     </span>
-                  )}
-                </div>
-                <span className="agenda-clases__card-badge">
-                  {clase.totalAsistentes}
-                  {' '}
-                  confirmado{clase.totalAsistentes === 1 ? '' : 's'}
-                </span>
-              </div>
+                  </div>
 
-              {clase.descripcion ? (
-                <p className="agenda-clases__card-desc">{clase.descripcion}</p>
-              ) : null}
-
-              <p className="agenda-clases__abyentes-label">Quién va a asistir</p>
-              {clase.asistentes?.length ? (
-                <ul className="agenda-clases__asistentes">
-                  {clase.asistentes.map((persona) => (
-                    <li key={persona.id} className="agenda-clases__asistente">
-                      {persona.profileImage ? (
-                        <img
-                          src={persona.profileImage}
-                          alt=""
-                          className="agenda-clases__avatar"
-                          loading="lazy"
-                        />
-                      ) : (
-                        <span className="agenda-clases__avatar agenda-clases__avatar--iniciales" aria-hidden="true">
-                          {inicialesNombre(persona.nombre)}
-                        </span>
-                      )}
-                      <span className="agenda-clases__asistente-nombre">{persona.nombre}</span>
-                      {persona.tipoAcceso === 'cortesia' ? (
-                        <span className="agenda-clases__tag-cortesia">Cortesía</span>
-                      ) : null}
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="agenda-clases__sin-asistentes">
-                  Sé el primero en confirmar asistencia.
-                </p>
-              )}
-
-              <div className="agenda-clases__card-actions">
-                {ocupado ? (
-                  <button
-                    type="button"
-                    className="agenda-clases__btn agenda-clases__btn--danger"
-                    disabled={cancelando}
-                    onClick={() => handleCancelar(clase.miReservaId)}
-                  >
-                    {cancelando ? 'Cancelando…' : 'Cancelar mi asistencia'}
-                  </button>
-                ) : esAtleta && elegibilidad?.puedeAgendar ? (
-                  <>
-                    {elegibilidad.cortesiaDisponible && !elegibilidad.tienePlan ? (
+                  <div className="agenda-clases__col agenda-clases__col--accion">
+                    {ocupado ? (
                       <button
                         type="button"
-                        className="agenda-clases__btn agenda-clases__btn--primary"
-                        disabled={agendando}
-                        onClick={() => handleAgendar(clase.id, true)}
+                        className="agenda-clases__btn-mini agenda-clases__btn-mini--danger"
+                        disabled={cancelando}
+                        onClick={() => handleCancelar(clase.miReservaId)}
                       >
-                        {agendando ? 'Agendando…' : 'Agendar cortesía gratis'}
+                        {cancelando ? '…' : 'Cancelar'}
                       </button>
-                    ) : (
+                    ) : esAtleta && elegibilidad?.puedeAgendar ? (
                       <button
                         type="button"
-                        className="agenda-clases__btn agenda-clases__btn--primary"
+                        className="agenda-clases__btn-mini agenda-clases__btn-mini--primary"
                         disabled={agendando}
-                        onClick={() => handleAgendar(clase.id)}
+                        onClick={() =>
+                          handleAgendar(
+                            clase.id,
+                            Boolean(
+                              elegibilidad.cortesiaDisponible
+                                && !elegibilidad.tienePlan,
+                            ),
+                          )
+                        }
                       >
-                        {agendando ? 'Agendando…' : 'Confirmar asistencia'}
+                        {agendando
+                          ? '…'
+                          : elegibilidad.cortesiaDisponible && !elegibilidad.tienePlan
+                            ? 'Cortesía'
+                            : 'Reservar'}
                       </button>
-                    )}
-                  </>
-                ) : !esAtleta ? (
-                  <button
-                    type="button"
-                    className="agenda-clases__btn agenda-clases__btn--primary"
-                    onClick={irLogin}
-                  >
-                    Iniciar sesión para agendar
-                  </button>
-                ) : elegibilidad?.requierePlan ? (
-                  <Link className="agenda-clases__btn agenda-clases__btn--primary" to="/planes">
-                    Adquirir plan para agendar
-                  </Link>
-                ) : null}
-              </div>
-            </li>
-          )
-        })}
-      </ul>
+                    ) : !esAtleta ? (
+                      <button
+                        type="button"
+                        className="agenda-clases__btn-mini agenda-clases__btn-mini--primary"
+                        onClick={irLogin}
+                      >
+                        Entrar
+                      </button>
+                    ) : elegibilidad?.requierePlan ? (
+                      <Link
+                        className="agenda-clases__btn-mini agenda-clases__btn-mini--primary"
+                        to="/planes"
+                      >
+                        Plan
+                      </Link>
+                    ) : null}
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+      ) : null}
 
       <LoadingOverlay visible={cargando} label="Cargando agenda de clases" />
     </div>

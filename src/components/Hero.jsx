@@ -18,6 +18,8 @@ import CalcularCaloriasModal from './CalcularCaloriasModal.jsx'
 import MisIngestasModal from './MisIngestasModal.jsx'
 import DatosCorporalesModal from './DatosCorporalesModal.jsx'
 import CronometroEntrenamientoModal from './CronometroEntrenamientoModal.jsx'
+import BotonAgendarClases from './BotonAgendarClases.jsx'
+import { hoyIsoColombia } from '../utils/agendaFechas.js'
 import './Hero.css'
 
 function obtenerPrimerNombre(nombre) {
@@ -118,6 +120,13 @@ function Hero() {
                 Entrenados para vencer.
               </span>
             </p>
+
+            <BotonAgendarClases
+              variant="hero"
+              className="hero__agendar-clases"
+              fecha={hoyIsoColombia()}
+              sublabel="Reserva tu cupo por día y hora"
+            />
 
             <div className="hero__action-btns">
               <Link to="/cuenta/rutinas" className="hero__training-btn">
@@ -346,6 +355,13 @@ function Hero() {
                 vencer
               </span>
             </h1>
+
+            <BotonAgendarClases
+              variant="hero"
+              className="hero__agendar-clases hero__agendar-clases--guest"
+              fecha={hoyIsoColombia()}
+              sublabel="Confirma asistencia · día y horario"
+            />
 
             <div className="hero__cta-stack">
               <Link

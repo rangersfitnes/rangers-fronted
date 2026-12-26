@@ -1,0 +1,124 @@
+.boton-agendar-clases {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 52px;
+  padding: 0.85rem 1rem;
+  border-radius: 14px;
+  text-decoration: none;
+  color: #fff;
+  background: linear-gradient(135deg, #fb923c 0%, #ea580c 45%, #c2410c 100%);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow:
+    0 0 0 1px rgba(249, 115, 22, 0.35),
+    0 12px 32px rgba(234, 88, 12, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  overflow: hidden;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.boton-agendar-clases:active {
+  transform: scale(0.98);
+}
+
+.boton-agendar-clases__glow {
+  position: absolute;
+  inset: -40%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.35) 0%, transparent 55%);
+  opacity: 0.5;
+  animation: boton-agendar-pulse 2.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes boton-agendar-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 0.65;
+    transform: scale(1.05);
+  }
+}
+
+.boton-agendar-clases__icon {
+  flex-shrink: 0;
+  display: flex;
+  width: 2.25rem;
+  height: 2.25rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.boton-agendar-clases__icon svg {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+.boton-agendar-clases__copy {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+  min-width: 0;
+  text-align: left;
+}
+
+.boton-agendar-clases__copy strong {
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+
+.boton-agendar-clases__copy small {
+  font-size: 0.72rem;
+  font-weight: 600;
+  opacity: 0.9;
+  line-height: 1.2;
+}
+
+.boton-agendar-clases__arrow {
+  flex-shrink: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  opacity: 0.95;
+}
+
+.boton-agendar-clases--hero {
+  max-width: 420px;
+}
+
+.boton-agendar-clases--bar {
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+.boton-agendar-clases--inline {
+  width: auto;
+  max-width: none;
+  display: inline-flex;
+  padding: 0.65rem 1rem;
+  min-height: 44px;
+}
+
+.boton-agendar-clases--inline .boton-agendar-clases__copy small {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .boton-agendar-clases--hero {
+    min-height: 56px;
+    padding: 1rem 1.15rem;
+  }
+
+  .boton-agendar-clases__copy strong {
+    font-size: 1.02rem;
+  }
+}
