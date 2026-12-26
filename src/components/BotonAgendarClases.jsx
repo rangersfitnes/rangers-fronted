@@ -11,8 +11,8 @@ export default function BotonAgendarClases({
   className = '',
   fecha = null,
   claseId = null,
-  label = 'Agendar clase grupal',
-  sublabel = 'Elige día y horario',
+  label = 'Agendar sesión de entrenamiento',
+  sublabel = 'Elige clase, día y hora',
 }) {
   const to = linkAgendaClase({ fecha, claseId })
 

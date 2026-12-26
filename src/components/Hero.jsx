@@ -125,7 +125,8 @@ function Hero() {
               variant="hero"
               className="hero__agendar-clases"
               fecha={hoyIsoColombia()}
-              sublabel="Reserva tu cupo por día y hora"
+              label="Agendar sesión de entrenamiento"
+              sublabel="Confirma tu clase · cupo por horario"
             />
 
             <div className="hero__action-btns">
@@ -360,7 +361,8 @@ function Hero() {
               variant="hero"
               className="hero__agendar-clases hero__agendar-clases--guest"
               fecha={hoyIsoColombia()}
-              sublabel="Confirma asistencia · día y horario"
+              label="Agendar sesión de entrenamiento"
+              sublabel="Tu primera clase puede ser de cortesía"
             />
 
             <div className="hero__cta-stack">

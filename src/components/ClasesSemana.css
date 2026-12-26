@@ -7,11 +7,7 @@
   box-sizing: border-box;
 }
 
-@media (max-width: 1100px) {
-  .clases-semana {
-    padding-top: var(--page-padding-top);
-  }
-}
+/* El respiro superior lo da .clases-page__content (header fijo) */
 
 .clases-semana__contenedor {
   width: 100%;

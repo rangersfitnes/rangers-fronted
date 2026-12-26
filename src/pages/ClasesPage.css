@@ -28,6 +28,9 @@
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: #f97316 rgba(255, 255, 255, 0.08);
+  /* Header fijo: el scroll empieza debajo del logo/barra */
+  padding-top: var(--page-padding-top);
+  box-sizing: border-box;
 }
 
 .clases-page__agendar-float {
@@ -44,7 +47,7 @@
 
 .clases-page__tabs {
   position: sticky;
-  top: 0;
+  top: var(--header-bottom);
   z-index: 3;
   display: flex;
   gap: 0.5rem;
