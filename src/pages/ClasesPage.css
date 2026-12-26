@@ -33,67 +33,6 @@
   box-sizing: border-box;
 }
 
-.clases-page__agendar-float {
-  padding: 0.65rem 1rem 0;
-  max-width: 720px;
-  margin: 0 auto;
-}
-
-@media (min-width: 640px) {
-  .clases-page__agendar-float {
-    padding: 0.85rem 1.5rem 0;
-  }
-}
-
-.clases-page__tabs {
-  position: sticky;
-  top: var(--header-bottom);
-  z-index: 3;
-  display: flex;
-  gap: 0.5rem;
-  padding: 0.75rem 1rem;
-  margin: 0 auto;
-  max-width: 720px;
-  background: linear-gradient(
-    180deg,
-    rgba(15, 23, 42, 0.92) 0%,
-    rgba(15, 23, 42, 0.75) 70%,
-    transparent 100%
-  );
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-}
-
-@media (min-width: 640px) {
-  .clases-page__tabs {
-    padding: 1rem 1.5rem 0.85rem;
-  }
-}
-
-.clases-page__tab {
-  flex: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0.55rem 0.75rem;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(0, 0, 0, 0.35);
-  color: rgba(248, 250, 252, 0.82);
-  font-size: 0.82rem;
-  font-weight: 700;
-  text-decoration: none;
-  text-align: center;
-  line-height: 1.2;
-}
-
-.clases-page__tab.is-active {
-  border-color: #f97316;
-  background: rgba(249, 115, 22, 0.25);
-  color: #fff;
-}
-
 .clases-page__content::-webkit-scrollbar {
   width: 8px;
 }

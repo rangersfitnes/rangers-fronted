@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { linkAgendaClase } from '../utils/agendaFechas.js'
+import { sonidoEntradaAgenda } from '../utils/agendaSounds.js'
 import { useEffect, useState } from 'react'
 import LoadingOverlay from './LoadingOverlay.jsx'
 import { obtenerClasesHoy } from '../services/clasesHoyService.js'
@@ -108,6 +109,7 @@ function ClasesHoy() {
                         fecha: datos.fecha,
                         claseId: clase.id,
                       })}
+                      onClick={sonidoEntradaAgenda}
                       className="clases-hoy__reservar"
                     >
                       Reservar
@@ -124,6 +126,7 @@ function ClasesHoy() {
           <footer className="clases-hoy__footer">
             <Link
               to={linkAgendaClase({ fecha: datos?.fecha })}
+              onClick={sonidoEntradaAgenda}
               className="clases-hoy__link-agenda"
             >
               Agendar asistencia hoy

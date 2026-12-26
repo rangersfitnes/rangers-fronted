@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { linkAgendaClase } from '../utils/agendaFechas.js'
+import { sonidoEntradaAgenda } from '../utils/agendaSounds.js'
 import './BotonAgendarClases.css'
 
 /**
@@ -19,6 +20,7 @@ export default function BotonAgendarClases({
   return (
     <Link
       to={to}
+      onClick={sonidoEntradaAgenda}
       className={`boton-agendar-clases boton-agendar-clases--${variant} ${className}`.trim()}
     >
       <span className="boton-agendar-clases__glow" aria-hidden="true" />

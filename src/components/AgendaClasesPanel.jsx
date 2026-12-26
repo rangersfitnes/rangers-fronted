@@ -13,15 +13,17 @@ import {
 } from '../services/agendaClasesService.js'
 import {
   diaSemanaDesdeFechaIso,
+  fechasVentanaAgendaSemana,
   formatearHora12,
   hoyIsoColombia,
   ordenarClasesPorHora,
   resumenHorariosDia,
-  sumarDiasIso,
 } from '../utils/agendaFechas.js'
+import {
+  playAgendaSound,
+  prepararAgendaAudio,
+} from '../utils/agendaSounds.js'
 import './AgendaClasesPanel.css'
-
-const DIAS_ADELANTE = 14
 
 function etiquetaDiaCortoLocal(fechaIso, hoy) {
   if (fechaIso === hoy) return 'Hoy'
@@ -50,9 +52,7 @@ function AgendaClasesPanel() {
   const esAtleta = esUsuarioCliente(usuario)
 
   const hoy = useMemo(() => hoyIsoColombia(), [])
-  const fechasDisponibles = useMemo(() => {
-    return Array.from({ length: DIAS_ADELANTE + 1 }, (_, i) => sumarDiasIso(hoy, i))
-  }, [hoy])
+  const ventanaLocal = useMemo(() => fechasVentanaAgendaSemana(hoy), [hoy])
 
   const fechaQuery = searchParams.get('fecha')
   const claseQuery = searchParams.get('clase')
@@ -67,7 +67,14 @@ function AgendaClasesPanel() {
   const [cargando, setCargando] = useState(true)
   const [accionId, setAccionId] = useState(null)
   const [claseDestacada, setClaseDestacada] = useState(claseQuery || null)
+  const [celebracionClaseId, setCelebracionClaseId] = useState(null)
+  const [mensajeCelebracion, setMensajeCelebracion] = useState('')
   const scrollHecho = useRef(false)
+  const timerCelebracion = useRef(null)
+
+  const fechasDisponibles = agenda?.ventana?.fechas ?? ventanaLocal.fechas
+  const fechaMax =
+    agenda?.ventana?.fechaMax ?? ventanaLocal.fechaMax
 
   useEffect(() => {
     if (fechaQuery && /^\d{4}-\d{2}-\d{2}$/.test(fechaQuery)) {
@@ -76,6 +83,27 @@ function AgendaClasesPanel() {
     if (claseQuery) setClaseDestacada(claseQuery)
     scrollHecho.current = false
   }, [fechaQuery, claseQuery])
+
+  useEffect(() => {
+    prepararAgendaAudio()
+  }, [])
+
+  useEffect(
+    () => () => {
+      if (timerCelebracion.current) window.clearTimeout(timerCelebracion.current)
+    },
+    [],
+  )
+
+  const dispararCelebracion = useCallback((claseId, mensaje) => {
+    setCelebracionClaseId(claseId)
+    setMensajeCelebracion(mensaje)
+    if (timerCelebracion.current) window.clearTimeout(timerCelebracion.current)
+    timerCelebracion.current = window.setTimeout(() => {
+      setCelebracionClaseId(null)
+      setMensajeCelebracion('')
+    }, 2600)
+  }, [])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -126,6 +154,13 @@ function AgendaClasesPanel() {
     return () => controller.abort()
   }, [cargar])
 
+  useEffect(() => {
+    if (!fechasDisponibles?.length) return
+    const min = fechasDisponibles[0]
+    const max = fechasDisponibles[fechasDisponibles.length - 1]
+    if (fecha < min || fecha > max) setFecha(min)
+  }, [fecha, fechasDisponibles])
+
   const clases = useMemo(
     () => ordenarClasesPorHora(agenda?.clases ?? []),
     [agenda?.clases],
@@ -151,18 +186,21 @@ function AgendaClasesPanel() {
       irLogin()
       return
     }
+    prepararAgendaAudio()
     setAccionId(claseId)
     try {
       await agendarClaseGrupal({ fecha, claseId, cortesia: usarCortesia })
-      toast.success(
+      playAgendaSound('success')
+      const mensajeToast =
         usarCortesia || !elegibilidad?.tienePlan
           ? 'Clase de cortesía agendada. ¡Te esperamos!'
-          : 'Asistencia agendada',
-      )
+          : 'Asistencia agendada'
+      dispararCelebracion(claseId, mensajeToast)
+      toast.success(mensajeToast)
       const controller = new AbortController()
       await cargar(controller.signal)
     } catch (err) {
-      if (err.code === 'REQUIERE_PLAN') {
+      if (err.code === 'REQUIERE_PLAN' || err.code === 'HORA_CERRADA') {
         toast.error(err.message)
       } else {
         toast.error(err.message || 'No se pudo agendar')
@@ -189,9 +227,15 @@ function AgendaClasesPanel() {
   return (
     <div className="agenda-clases">
       <header className="agenda-clases__intro">
+        <Link to="/clases" className="agenda-clases__volver">
+          ← Cronograma semanal
+        </Link>
         <h2 className="agenda-clases__title">Agendar asistencia</h2>
         <p className="agenda-clases__lead">
-          Elige el día, revisa quién reservó cada horario y confirma tu cupo.
+          Agenda de hoy hasta el domingo
+          {fechaMax ? ` (${fechaMax})` : ''}
+          . Los horarios ya iniciados se cierran; el domingo a la 1:00 a. m. se
+          reinicia la semana.
         </p>
       </header>
 
@@ -309,8 +353,12 @@ function AgendaClasesPanel() {
               const agendando = accionId === clase.id
               const cancelando = accionId === clase.miReservaId
               const destacada = claseDestacada === clase.id
+              const celebrando = celebracionClaseId === clase.id
               const reservas = textoReservas(clase.asistentes)
               const total = clase.totalAsistentes ?? 0
+              const horaCerrada = Boolean(clase.horaCerrada || clase.agendable === false)
+              const puedeReservar =
+                !horaCerrada && esAtleta && elegibilidad?.puedeAgendar
 
               return (
                 <li
@@ -318,7 +366,9 @@ function AgendaClasesPanel() {
                   id={`agenda-clase-${clase.id}`}
                   className={`agenda-clases__fila${
                     destacada ? ' is-highlight' : ''
-                  }${ocupado ? ' is-mia' : ''}`}
+                  }${ocupado ? ' is-mia' : ''}${celebrando ? ' is-celebracion' : ''}${
+                    horaCerrada && !ocupado ? ' is-cerrada' : ''
+                  }`}
                 >
                   <div className="agenda-clases__col agenda-clases__col--hora">
                     <time dateTime={clase.horaInicio || undefined}>{horaCorta}</time>
@@ -353,7 +403,11 @@ function AgendaClasesPanel() {
                       >
                         {cancelando ? '…' : 'Cancelar'}
                       </button>
-                    ) : esAtleta && elegibilidad?.puedeAgendar ? (
+                    ) : horaCerrada ? (
+                      <span className="agenda-clases__btn-mini agenda-clases__btn-mini--cerrada">
+                        Cerrado
+                      </span>
+                    ) : puedeReservar ? (
                       <button
                         type="button"
                         className="agenda-clases__btn-mini agenda-clases__btn-mini--primary"
@@ -395,6 +449,31 @@ function AgendaClasesPanel() {
               )
             })}
           </ul>
+        </div>
+      ) : null}
+
+      {celebracionClaseId ? (
+        <div
+          className="agenda-clases__celebracion"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          <div className="agenda-clases__celebracion-burst" aria-hidden="true">
+            {Array.from({ length: 10 }, (_, i) => (
+              <span
+                key={i}
+                className="agenda-clases__celebracion-particle"
+                style={{ '--i': i }}
+              />
+            ))}
+          </div>
+          <p className="agenda-clases__celebracion-card">
+            <span className="agenda-clases__celebracion-icon" aria-hidden="true">
+              ✓
+            </span>
+            <span>{mensajeCelebracion || '¡Reserva confirmada!'}</span>
+          </p>
         </div>
       ) : null}
 

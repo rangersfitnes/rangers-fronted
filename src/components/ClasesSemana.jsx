@@ -11,6 +11,7 @@ import {
   proximaFechaParaDiaSemana,
   resumenHorariosDia,
 } from '../utils/agendaFechas.js'
+import { sonidoEntradaAgenda } from '../utils/agendaSounds.js'
 import EntrenamientoLibreAviso from './EntrenamientoLibreAviso.jsx'
 import './ClasesSemana.css'
 
@@ -50,6 +51,7 @@ function ListaClasesDia({ clases, diaKey }) {
             {fechaReserva ? (
               <Link
                 to={linkAgendaClase({ fecha: fechaReserva, claseId: clase.id })}
+                onClick={sonidoEntradaAgenda}
                 className="clases-semana__reservar"
               >
                 Reservar este horario

@@ -35,15 +35,40 @@ export function diaSemanaDesdeFechaIso(fechaIso) {
   return DIA_SEMANA_EN[en] ?? null
 }
 
-/** Próxima fecha (≥ hoy) que coincide con diaKey, hasta maxDias adelante. */
+const DIAS_HASTA_DOMINGO = {
+  lunes: 6,
+  martes: 5,
+  miercoles: 4,
+  jueves: 3,
+  viernes: 2,
+  sabado: 1,
+  domingo: 0,
+}
+
+export function domingoSemanaIso(desdeIso = hoyIsoColombia()) {
+  const dia = diaSemanaDesdeFechaIso(desdeIso)
+  const offset = DIAS_HASTA_DOMINGO[dia] ?? 0
+  return sumarDiasIso(desdeIso, offset)
+}
+
+export function fechasVentanaAgendaSemana(hoy = hoyIsoColombia()) {
+  const max = domingoSemanaIso(hoy)
+  const fechas = []
+  for (let f = hoy; f <= max; f = sumarDiasIso(f, 1)) fechas.push(f)
+  return { fechaHoy: hoy, fechaMax: max, fechas }
+}
+
+/** Próxima fecha (≥ hoy) que coincide con diaKey, hasta el domingo de la semana. */
 export function proximaFechaParaDiaSemana(diaKey, {
   desdeIso = hoyIsoColombia(),
-  maxDias = 14,
 } = {}) {
   const clave = String(diaKey || '').trim().toLowerCase()
   if (!clave) return null
+  const max = domingoSemanaIso(desdeIso)
+  const maxDias = DIAS_HASTA_DOMINGO[diaSemanaDesdeFechaIso(desdeIso)] ?? 0
   for (let i = 0; i <= maxDias; i += 1) {
     const candidata = sumarDiasIso(desdeIso, i)
+    if (candidata > max) return null
     if (diaSemanaDesdeFechaIso(candidata) === clave) return candidata
   }
   return null
