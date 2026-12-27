@@ -66,6 +66,19 @@
   border-radius: 10px;
 }
 
+.crear-usuario__categoria-row--modal {
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.crear-usuario__categoria-vacio--lg {
+  width: 5.5rem;
+  min-height: 6rem;
+  font-size: 0.72rem;
+  text-align: center;
+  padding: 0.35rem;
+}
+
 .crear-usuario__input {
   width: 100%;
   padding: 0.75rem 0.9rem;

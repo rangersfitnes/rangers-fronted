@@ -531,6 +531,10 @@ function VistaUsuariosAdmin() {
           onVolver={() => setUsuarioGestion(null)}
           onEditar={setEditarUsuario}
           onEliminar={setEliminarTarget}
+          onUsuarioActualizado={(parcial) => {
+            setUsuarioGestion((prev) => (prev ? { ...prev, ...parcial } : prev))
+            recargarListado(page)
+          }}
         />
 
         <EditarUsuarioModal

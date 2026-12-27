@@ -5,6 +5,7 @@ import AnadirCronogramaModal from '../components/AnadirCronogramaModal.jsx'
 import ConfirmModal from '../components/ConfirmModal.jsx'
 import LoadingOverlay from '../components/LoadingOverlay.jsx'
 import UserIcon from '../components/icons/UserIcon.jsx'
+import CategoriaAtletaModal from '../components/CategoriaAtletaModal.jsx'
 import EscudoCategoria from '../components/EscudoCategoria.jsx'
 import { etiquetaCategoriaAtleta } from '../constants/categoriaAtleta.js'
 import { useToast } from '../components/Toast.jsx'
@@ -27,6 +28,7 @@ import {
   cambiarPasswordUsuario,
   eliminarPlanUsuario,
   obtenerHistorialMembresiasUsuario,
+  actualizarUsuario,
   obtenerUsuarios,
 } from '../services/usuariosService.js'
 import {
@@ -54,7 +56,13 @@ const ABREV_DIA = {
   domingo: 'Dom',
 }
 
-function UsuarioDetalleGestion({ usuario: usuarioProp, onVolver, onEditar, onEliminar }) {
+function UsuarioDetalleGestion({
+  usuario: usuarioProp,
+  onVolver,
+  onEditar,
+  onEliminar,
+  onUsuarioActualizado,
+}) {
   const toast = useToast()
   const [usuario, setUsuario] = useState(usuarioProp)
   const [entrenamientos, setEntrenamientos] = useState([])
@@ -81,6 +89,9 @@ function UsuarioDetalleGestion({ usuario: usuarioProp, onVolver, onEditar, onEli
   const [mostrarPassword, setMostrarPassword] = useState(true)
   const [guardandoPassword, setGuardandoPassword] = useState(false)
   const [errorPassword, setErrorPassword] = useState('')
+  const [categoriaModalOpen, setCategoriaModalOpen] = useState(false)
+  const [guardandoCategoria, setGuardandoCategoria] = useState(false)
+  const [errorCategoria, setErrorCategoria] = useState('')
 
   useEffect(() => {
     setUsuario(usuarioProp)
@@ -337,13 +348,36 @@ function UsuarioDetalleGestion({ usuario: usuarioProp, onVolver, onEditar, onEli
     : planEstaVencido(usuario)
       ? 'Plan vencido'
       : null
+  const handleGuardarCategoria = async ({ categoriaAtleta }) => {
+    if (!usuario?.uid) return
+    setErrorCategoria('')
+    setGuardandoCategoria(true)
+    try {
+      await actualizarUsuario(usuario.uid, { categoriaAtleta })
+      const parcial = { categoriaAtleta }
+      setUsuario((prev) => (prev ? { ...prev, ...parcial } : prev))
+      onUsuarioActualizado?.(parcial)
+      setCategoriaModalOpen(false)
+      toast.success(
+        categoriaAtleta
+          ? `Categoría actualizada: ${etiquetaCategoriaAtleta(categoriaAtleta)}`
+          : 'Categoría Rangers quitada',
+      )
+    } catch (err) {
+      setErrorCategoria(err.message || 'No se pudo guardar la categoría')
+    } finally {
+      setGuardandoCategoria(false)
+    }
+  }
+
   const loadingVisible =
     cargandoEntrenamientos ||
     cargandoHistorial ||
     guardando ||
     eliminando ||
     planSubmitting ||
-    planActionLoading
+    planActionLoading ||
+    guardandoCategoria
 
   if (!usuario) return null
 
@@ -411,6 +445,19 @@ function UsuarioDetalleGestion({ usuario: usuarioProp, onVolver, onEditar, onEli
             </div>
           </div>
           <div className="pf-entrenamientos__perfil-actions">
+            <button
+              type="button"
+              className="pf-action-btn"
+              onClick={() => {
+                setErrorCategoria('')
+                setCategoriaModalOpen(true)
+              }}
+              disabled={loadingVisible}
+            >
+              {usuario.categoriaAtleta
+                ? 'Actualizar categoría'
+                : 'Definir categoría'}
+            </button>
             <button
               type="button"
               className="pf-action-btn pf-action-btn--ghost"
@@ -867,6 +914,19 @@ function UsuarioDetalleGestion({ usuario: usuarioProp, onVolver, onEditar, onEli
         usuario={usuario}
       />
 
+      <CategoriaAtletaModal
+        open={categoriaModalOpen}
+        onClose={() => {
+          if (guardandoCategoria) return
+          setCategoriaModalOpen(false)
+          setErrorCategoria('')
+        }}
+        onSubmit={handleGuardarCategoria}
+        submitting={guardandoCategoria}
+        error={errorCategoria}
+        usuario={usuario}
+      />
+
       <ConfirmModal
         open={Boolean(eliminarDia)}
         onClose={() => setEliminarDia(null)}
@@ -900,17 +960,19 @@ function UsuarioDetalleGestion({ usuario: usuarioProp, onVolver, onEditar, onEli
       <LoadingOverlay
         visible={loadingVisible}
         label={
-          planSubmitting
-            ? 'Activando plan'
-            : planActionLoading
-              ? 'Eliminando plan'
-              : guardando
-                ? 'Guardando entrenamiento'
-                : eliminando
-                  ? 'Eliminando'
-                  : cargandoHistorial
-                    ? 'Cargando historial'
-                    : 'Cargando entrenamientos'
+          guardandoCategoria
+            ? 'Guardando categoría'
+            : planSubmitting
+              ? 'Activando plan'
+              : planActionLoading
+                ? 'Eliminando plan'
+                : guardando
+                  ? 'Guardando entrenamiento'
+                  : eliminando
+                    ? 'Eliminando'
+                    : cargandoHistorial
+                      ? 'Cargando historial'
+                      : 'Cargando entrenamientos'
         }
       />
     </section>
