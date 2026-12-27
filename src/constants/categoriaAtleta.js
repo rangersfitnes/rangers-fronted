@@ -34,7 +34,15 @@ export function etiquetaCategoriaAtleta(categoria) {
   return key ? ETIQUETAS[key] : null
 }
 
+/** Servidos desde public/categorias (fuentes HD en assets/categorias/). */
+const ESCUDOS_CATEGORIA = Object.freeze({
+  iniciante: '/categorias/escudo-iniciante.png',
+  comando: '/categorias/escudo-comando.png',
+  experto: '/categorias/escudo-experto.png',
+  elite: '/categorias/escudo-elite.png',
+})
+
 export function escudoCategoriaSrc(categoria) {
   const key = normalizarCategoriaAtleta(categoria)
-  return key ? `/categorias/escudo-${key}.jpg` : null
+  return key ? ESCUDOS_CATEGORIA[key] : null
 }
