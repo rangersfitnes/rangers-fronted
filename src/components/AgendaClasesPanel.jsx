@@ -23,6 +23,7 @@ import {
   playAgendaSound,
   prepararAgendaAudio,
 } from '../utils/agendaSounds.js'
+import EscudoCategoria from './EscudoCategoria.jsx'
 import './AgendaClasesPanel.css'
 
 function etiquetaDiaCortoLocal(fechaIso, hoy) {
@@ -37,11 +38,43 @@ function etiquetaDiaCortoLocal(fechaIso, hoy) {
   })
 }
 
-function textoReservas(asistentes) {
+const MAX_RESERVAS_VISIBLES = 4
+
+function tituloReservas(asistentes) {
   if (!asistentes?.length) return 'Sin reservas'
-  const nombres = asistentes.map((a) => a.nombre).filter(Boolean)
-  if (nombres.length <= 3) return nombres.join(', ')
-  return `${nombres.slice(0, 2).join(', ')} +${nombres.length - 2}`
+  return asistentes.map((a) => a.nombre).filter(Boolean).join(', ')
+}
+
+function ListaReservasAsistentes({ asistentes }) {
+  if (!asistentes?.length) {
+    return (
+      <span className="agenda-clases__reservas-vacio">Sin reservas</span>
+    )
+  }
+
+  const visibles = asistentes.slice(0, MAX_RESERVAS_VISIBLES)
+  const resto = asistentes.length - visibles.length
+
+  return (
+    <ul className="agenda-clases__reservas-lista">
+      {visibles.map((asistente) => (
+        <li key={asistente.id} className="agenda-clases__reserva-chip">
+          {asistente.categoriaAtleta ? (
+            <EscudoCategoria
+              categoria={asistente.categoriaAtleta}
+              size="sm"
+            />
+          ) : null}
+          <span className="agenda-clases__reserva-nombre">{asistente.nombre}</span>
+        </li>
+      ))}
+      {resto > 0 ? (
+        <li className="agenda-clases__reserva-chip agenda-clases__reserva-chip--mas">
+          +{resto}
+        </li>
+      ) : null}
+    </ul>
+  )
 }
 
 function AgendaClasesPanel() {
@@ -354,7 +387,7 @@ function AgendaClasesPanel() {
               const cancelando = accionId === clase.miReservaId
               const destacada = claseDestacada === clase.id
               const celebrando = celebracionClaseId === clase.id
-              const reservas = textoReservas(clase.asistentes)
+              const reservasTitulo = tituloReservas(clase.asistentes)
               const total = clase.totalAsistentes ?? 0
               const horaCerrada = Boolean(clase.horaCerrada || clase.agendable === false)
               const puedeReservar =
@@ -387,10 +420,11 @@ function AgendaClasesPanel() {
                     ) : null}
                   </div>
 
-                  <div className="agenda-clases__col agenda-clases__col--reservas">
-                    <span className="agenda-clases__reservas-texto" title={reservas}>
-                      {reservas}
-                    </span>
+                  <div
+                    className="agenda-clases__col agenda-clases__col--reservas"
+                    title={reservasTitulo}
+                  >
+                    <ListaReservasAsistentes asistentes={clase.asistentes} />
                   </div>
 
                   <div className="agenda-clases__col agenda-clases__col--accion">

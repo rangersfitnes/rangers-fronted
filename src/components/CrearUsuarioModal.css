@@ -37,9 +37,33 @@
 }
 
 .crear-usuario__hint {
+  margin: 0.35rem 0 0;
   font-size: 0.78rem;
   line-height: 1.4;
   color: #737373;
+}
+
+.crear-usuario__categoria-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.crear-usuario__categoria-select {
+  flex: 1;
+  min-width: 0;
+}
+
+.crear-usuario__categoria-vacio {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  font-size: 1.1rem;
+  color: #525252;
+  border: 1px dashed #404040;
+  border-radius: 10px;
 }
 
 .crear-usuario__input {

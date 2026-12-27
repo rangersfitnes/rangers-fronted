@@ -18,6 +18,8 @@ import {
   NAVIDAD_ICONOS_VUELO,
 } from '../assets/images/temas/temaIconos.js'
 import LoadingOverlay from '../components/LoadingOverlay.jsx'
+import EscudoCategoria from '../components/EscudoCategoria.jsx'
+import { etiquetaCategoriaAtleta } from '../constants/categoriaAtleta.js'
 import { registrarAsistencia } from '../services/asistenciasService.js'
 import { obtenerContenidoWebPublico } from '../services/contenidoWebService.js'
 import { registrarPagoClaseDia } from '../services/pagosClasesService.js'
@@ -428,6 +430,7 @@ function PantallaCumpleanos({
   rutinaHoy,
   entradasRestantes,
   entradasIncluidas,
+  categoriaAtleta,
 }) {
   const primerNombre = obtenerPrimerNombre(nombre)
 
@@ -471,6 +474,11 @@ function PantallaCumpleanos({
         <p className="pf-control-acceso__cumple-etiqueta">¡Hoy es un día especial!</p>
         <h1 className="pf-control-acceso__cumple-titulo">¡Feliz cumpleaños!</h1>
         <p className="pf-control-acceso__cumple-nombre">{primerNombre}</p>
+        {categoriaAtleta ? (
+          <div className="pf-control-acceso__categoria-ingreso">
+            <EscudoCategoria categoria={categoriaAtleta} size="lg" showLabel />
+          </div>
+        ) : null}
         <p className="pf-control-acceso__cumple-mensaje">
           Rangers Box te desea un día lleno de energía, metas cumplidas y buenos
           entrenamientos.
@@ -1033,6 +1041,7 @@ function VistaControlAcceso({
         rutinaHoy={resultado.rutinaHoy}
         entradasRestantes={resultado.entradasRestantes}
         entradasIncluidas={resultado.entradasIncluidas}
+        categoriaAtleta={resultado.categoriaAtleta}
       />
     )
   } else if (resultado?.tipo === 'admitido') {
@@ -1061,6 +1070,15 @@ function VistaControlAcceso({
           <DecoracionNavidadIngreso />
         ) : null}
         <div className="pf-control-acceso__bienvenida">
+          {resultado.categoriaAtleta && !celebrarIngresoTema ? (
+            <div className="pf-control-acceso__categoria-ingreso pf-control-acceso__categoria-ingreso--hero">
+              <EscudoCategoria
+                categoria={resultado.categoriaAtleta}
+                size="xl"
+                showLabel
+              />
+            </div>
+          ) : null}
           <div
             className={`pf-control-acceso__bienvenida-icono${
               celebrarIngresoTema && temaAmor
@@ -1073,6 +1091,10 @@ function VistaControlAcceso({
             }${
               celebrarIngresoTema && temaNavidad
                 ? ' pf-control-acceso__bienvenida-icono--navidad'
+                : ''
+            }${
+              resultado.categoriaAtleta && !celebrarIngresoTema
+                ? ' pf-control-acceso__bienvenida-icono--con-categoria'
                 : ''
             }`}
             aria-hidden="true"
@@ -1097,6 +1119,14 @@ function VistaControlAcceso({
               '✓'
             )}
           </div>
+          {resultado.categoriaAtleta && celebrarIngresoTema ? (
+            <p className="pf-control-acceso__categoria-rango">
+              Categoría{' '}
+              <strong>
+                {etiquetaCategoriaAtleta(resultado.categoriaAtleta)}
+              </strong>
+            </p>
+          ) : null}
           <p className="pf-control-acceso__bienvenida-etiqueta">
             {celebrarIngresoTema && temaAmor
               ? 'Ingreso admitido · Amor y amistad'

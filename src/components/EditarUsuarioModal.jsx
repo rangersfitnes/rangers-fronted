@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import Modal from './Modal.jsx'
+import EscudoCategoria from './EscudoCategoria.jsx'
+import { CATEGORIA_ATLETA_OPCIONES } from '../constants/categoriaAtleta.js'
 import './CrearUsuarioModal.css'
 
 const tiposDocumento = [
@@ -15,6 +17,7 @@ const estadoInicial = {
   documento: '',
   celular: '',
   direccion: '',
+  categoriaAtleta: '',
 }
 
 function celularSinPrefijo(celular) {
@@ -47,6 +50,7 @@ function EditarUsuarioModal({
         documento: usuario.documento || '',
         celular: celularSinPrefijo(usuario.celular),
         direccion: usuario.direccion || '',
+        categoriaAtleta: usuario.categoriaAtleta || '',
       })
     }
   }, [open, usuario])
@@ -93,6 +97,7 @@ function EditarUsuarioModal({
       documento: form.documento.trim(),
       celular: `+57${form.celular}`,
       direccion: form.direccion.trim(),
+      categoriaAtleta: form.categoriaAtleta || null,
     })
   }
 
@@ -200,6 +205,34 @@ function EditarUsuarioModal({
             />
           </div>
         </label>
+
+        <div className="crear-usuario__field crear-usuario__field--categoria">
+          <span className="crear-usuario__label">Categoría Rangers</span>
+          <div className="crear-usuario__categoria-row">
+            {form.categoriaAtleta ? (
+              <EscudoCategoria categoria={form.categoriaAtleta} size="md" />
+            ) : (
+              <span className="crear-usuario__categoria-vacio" aria-hidden="true">
+                —
+              </span>
+            )}
+            <select
+              className="crear-usuario__input crear-usuario__select crear-usuario__categoria-select"
+              value={form.categoriaAtleta}
+              onChange={handleChange('categoriaAtleta')}
+              disabled={submitting}
+            >
+              {CATEGORIA_ATLETA_OPCIONES.map((op) => (
+                <option key={op.value || 'sin'} value={op.value}>
+                  {op.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <p className="crear-usuario__hint">
+            Iniciante, Comando, Experto o Élite (sistema de categorías del box).
+          </p>
+        </div>
 
         <label className="crear-usuario__field">
           <span className="crear-usuario__label">Dirección</span>

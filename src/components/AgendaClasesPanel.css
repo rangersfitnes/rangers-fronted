@@ -490,19 +490,62 @@
   }
 }
 
-.agenda-clases__reservas-texto {
+.agenda-clases__reservas-vacio {
   display: block;
   font-size: 0.72rem;
-  line-height: 1.35;
-  color: rgba(248, 250, 252, 0.68);
+  color: rgba(248, 250, 252, 0.5);
+}
+
+.agenda-clases__reservas-lista {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.35rem;
+  margin: 0;
+  padding: 0;
+}
+
+.agenda-clases__reserva-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  max-width: 100%;
+  padding: 0.12rem 0.35rem 0.12rem 0.2rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.agenda-clases__reserva-chip .escudo-categoria--sm {
+  width: 1.55rem;
+  flex-shrink: 0;
+}
+
+.agenda-clases__reserva-nombre {
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: rgba(248, 250, 252, 0.82);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+.agenda-clases__reserva-chip--mas {
+  padding-left: 0.45rem;
+  padding-right: 0.45rem;
+  font-size: 0.65rem;
+  font-weight: 800;
+  color: #fdba74;
+  border-color: rgba(249, 115, 22, 0.25);
+}
+
 @media (max-width: 559px) {
-  .agenda-clases__reservas-texto::before {
+  .agenda-clases__col--reservas::before {
     content: 'Reservas: ';
+    display: block;
+    margin-bottom: 0.2rem;
+    font-size: 0.62rem;
     color: rgba(248, 250, 252, 0.45);
     font-weight: 600;
   }

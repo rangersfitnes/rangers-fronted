@@ -38,6 +38,31 @@
   margin: 0 auto;
 }
 
+.cuenta-perfil-categoria {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+  padding: 1.1rem 1rem;
+  border-radius: 16px;
+  border: 1px solid rgba(249, 115, 22, 0.28);
+  background: linear-gradient(
+    165deg,
+    rgba(249, 115, 22, 0.12),
+    rgba(0, 0, 0, 0.35)
+  );
+  text-align: center;
+}
+
+.cuenta-perfil-categoria__desc {
+  margin: 0;
+  max-width: 18rem;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: #a3a3a3;
+}
+
 .cuenta-page__title {
   margin: 0 0 0.35rem;
   font-size: 1.5rem;

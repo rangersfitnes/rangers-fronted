@@ -5,6 +5,7 @@ import {
   obtenerEstadoDiasVigencia,
 } from '../utils/planVigenciaUtils.js'
 import { formatearPrecioCuenta } from '../pages/cuenta/cuentaUtils.js'
+import EscudoCategoria from './EscudoCategoria.jsx'
 import './UsuariosTable.css'
 
 const TIPO_LABEL = {
@@ -200,6 +201,7 @@ function UsuariosTable({ usuarios, onRowClick }) {
           <tr>
             <th>ID</th>
             <th>Nombre</th>
+            <th>Categoría</th>
             <th>Tipo</th>
             <th>Documento</th>
             <th>Celular</th>
@@ -241,6 +243,13 @@ function UsuariosTable({ usuarios, onRowClick }) {
                     />
                     <span>{u.nombre || '—'}</span>
                   </span>
+                </td>
+                <td className="usuarios-table__categoria">
+                  {u.categoriaAtleta ? (
+                    <EscudoCategoria categoria={u.categoriaAtleta} size="sm" />
+                  ) : (
+                    <span className="usuarios-table__dias-empty">—</span>
+                  )}
                 </td>
                 <td>{TIPO_LABEL[u.tipoDocumento] || u.tipoDocumento || '—'}</td>
                 <td className="usuarios-table__doc">{u.documento || '—'}</td>

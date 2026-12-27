@@ -15,6 +15,7 @@ import {
   inicialesNombre,
 } from './cuentaUtils.js'
 import TiqueteraSaldoBox from '../../components/TiqueteraSaldoBox.jsx'
+import EscudoCategoria from '../../components/EscudoCategoria.jsx'
 import './Cuenta.css'
 
 function CuentaPerfil() {
@@ -121,6 +122,22 @@ function CuentaPerfil() {
         <p className="cuenta-page__subtitle">
           Tus datos de cuenta en Rangers Box.
         </p>
+
+        {usuario?.categoriaAtleta ? (
+          <section
+            className="cuenta-perfil-categoria"
+            aria-label="Categoría Rangers"
+          >
+            <EscudoCategoria
+              categoria={usuario.categoriaAtleta}
+              size="lg"
+              showLabel
+            />
+            <p className="cuenta-perfil-categoria__desc">
+              Tu nivel en el sistema híbrido de Rangers Hybrid Club.
+            </p>
+          </section>
+        ) : null}
 
         <section className="cuenta-perfil-foto" aria-label="Foto de perfil">
           <div className="cuenta-perfil-foto__avatar-wrap">

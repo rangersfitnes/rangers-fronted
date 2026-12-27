@@ -81,6 +81,11 @@
   white-space: nowrap;
 }
 
+.usuarios-table__categoria {
+  text-align: center;
+  vertical-align: middle;
+}
+
 .usuarios-table__nombre-wrap {
   display: inline-flex;
   align-items: center;

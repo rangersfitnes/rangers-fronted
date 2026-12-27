@@ -1,0 +1,62 @@
+.escudo-categoria {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  line-height: 0;
+}
+
+.escudo-categoria__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+}
+
+.escudo-categoria--sm {
+  width: 2.25rem;
+}
+
+.escudo-categoria--md {
+  width: 3.25rem;
+}
+
+.escudo-categoria--lg {
+  width: 5.5rem;
+}
+
+.escudo-categoria--xl {
+  width: 7.5rem;
+}
+
+.escudo-categoria__label {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fdba74;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.escudo-categoria--elite .escudo-categoria__img {
+  filter: drop-shadow(0 0 12px rgba(249, 115, 22, 0.55))
+    drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+}
+
+.escudo-categoria--experto .escudo-categoria__label {
+  color: #fcd34d;
+}
+
+.escudo-categoria--comando .escudo-categoria__label {
+  color: #e2e8f0;
+}
+
+.escudo-categoria--iniciante .escudo-categoria__label {
+  color: #d6b28a;
+}
+
+.escudo-categoria--elite .escudo-categoria__label {
+  color: #fb923c;
+}

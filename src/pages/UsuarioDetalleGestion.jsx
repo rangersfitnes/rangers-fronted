@@ -5,6 +5,8 @@ import AnadirCronogramaModal from '../components/AnadirCronogramaModal.jsx'
 import ConfirmModal from '../components/ConfirmModal.jsx'
 import LoadingOverlay from '../components/LoadingOverlay.jsx'
 import UserIcon from '../components/icons/UserIcon.jsx'
+import EscudoCategoria from '../components/EscudoCategoria.jsx'
+import { etiquetaCategoriaAtleta } from '../constants/categoriaAtleta.js'
 import { useToast } from '../components/Toast.jsx'
 import { DIAS_SEMANA } from '../constants/diasSemana.js'
 import {
@@ -373,18 +375,39 @@ function UsuarioDetalleGestion({ usuario: usuarioProp, onVolver, onEditar, onEli
       <section className="pf-entrenamientos__perfil" aria-label="Datos del usuario">
         <div className="pf-entrenamientos__perfil-head">
           <div className="pf-entrenamientos__perfil-identidad">
-            <div className="pf-entrenamientos__avatar">
-              {usuario.profileImage ? (
-                <img src={usuario.profileImage} alt="" />
-              ) : (
-                <UserIcon className="pf-entrenamientos__avatar-icon" />
-              )}
+            <div className="pf-entrenamientos__avatar-wrap">
+              <div className="pf-entrenamientos__avatar">
+                {usuario.profileImage ? (
+                  <img src={usuario.profileImage} alt="" />
+                ) : (
+                  <UserIcon className="pf-entrenamientos__avatar-icon" />
+                )}
+              </div>
+              {usuario.categoriaAtleta ? (
+                <EscudoCategoria
+                  categoria={usuario.categoriaAtleta}
+                  size="md"
+                  className="pf-entrenamientos__categoria-escudo"
+                />
+              ) : null}
             </div>
             <div>
               <h2 className="pf-entrenamientos__nombre">{usuario.nombre || '—'}</h2>
               <p className="pf-entrenamientos__doc">
                 {usuario.tipoDocumento} {usuario.documento}
               </p>
+              {usuario.categoriaAtleta ? (
+                <p className="pf-entrenamientos__categoria">
+                  Categoría{' '}
+                  <strong>
+                    {etiquetaCategoriaAtleta(usuario.categoriaAtleta)}
+                  </strong>
+                </p>
+              ) : (
+                <p className="pf-entrenamientos__categoria pf-entrenamientos__categoria--vacio">
+                  Sin categoría asignada
+                </p>
+              )}
             </div>
           </div>
           <div className="pf-entrenamientos__perfil-actions">

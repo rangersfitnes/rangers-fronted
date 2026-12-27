@@ -830,6 +830,33 @@
   gap: 1rem;
 }
 
+.pf-entrenamientos__avatar-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
+.pf-entrenamientos__categoria-escudo {
+  margin-top: -0.15rem;
+}
+
+.pf-entrenamientos__categoria {
+  margin: 0.35rem 0 0;
+  font-size: 0.82rem;
+  color: #a3a3a3;
+}
+
+.pf-entrenamientos__categoria strong {
+  color: #fdba74;
+}
+
+.pf-entrenamientos__categoria--vacio {
+  font-style: italic;
+  color: #737373;
+}
+
 .pf-entrenamientos__perfil-actions {
   display: flex;
   gap: 0.5rem;
@@ -1982,6 +2009,39 @@
   padding: 2rem;
 }
 
+.pf-control-acceso__categoria-ingreso {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 0.35rem;
+  animation: pf-categoria-ingreso 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pf-control-acceso__categoria-ingreso--hero {
+  margin-bottom: 0.15rem;
+}
+
+.pf-control-acceso__categoria-rango {
+  margin: 0 0 0.25rem;
+  font-size: 0.85rem;
+  color: #d4d4d4;
+}
+
+.pf-control-acceso__categoria-rango strong {
+  color: #fdba74;
+}
+
+@keyframes pf-categoria-ingreso {
+  from {
+    opacity: 0;
+    transform: scale(0.88) translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
 .pf-control-acceso__bienvenida-icono {
   display: flex;
   align-items: center;
@@ -1995,6 +2055,13 @@
   border-radius: 50%;
   box-shadow: 0 8px 32px rgba(34, 197, 94, 0.35);
   margin-bottom: 0.5rem;
+}
+
+.pf-control-acceso__bienvenida-icono--con-categoria {
+  width: 3.25rem;
+  height: 3.25rem;
+  font-size: 1.65rem;
+  margin-top: 0.15rem;
 }
 
 .pf-control-acceso__bienvenida-etiqueta {
