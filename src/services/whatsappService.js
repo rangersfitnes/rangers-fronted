@@ -197,3 +197,18 @@ export async function obtenerEstadoEnvioMasivoWhatsApp(jobId, { signal } = {}) {
 
   return data.job
 }
+
+export async function listarEnviosMasivosPendientesWhatsApp({ signal } = {}) {
+  const data = await whatsappFetch('/api/whatsapp/envio-masivo/pendientes', {
+    signal,
+  })
+  return data.pendientes ?? []
+}
+
+export async function reanudarEnvioMasivoWhatsApp(jobId) {
+  const data = await whatsappFetch(
+    `/api/whatsapp/envio-masivo/${encodeURIComponent(jobId)}/reanudar`,
+    { method: 'POST' },
+  )
+  return data
+}

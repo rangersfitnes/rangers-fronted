@@ -1,0 +1,102 @@
+.ag-envio-pendientes {
+  margin: 0 0 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: 8px;
+  border: 1px solid rgba(249, 115, 22, 0.4);
+  background: rgba(249, 115, 22, 0.1);
+}
+
+.ag-envio-pendientes__head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 0.65rem;
+  color: #ffedd5;
+  font-size: 0.9rem;
+}
+
+.ag-envio-pendientes__hint {
+  font-size: 0.82rem;
+  color: rgba(255, 237, 213, 0.85);
+  font-weight: 400;
+}
+
+.ag-envio-pendientes__error {
+  margin: 0 0 0.5rem;
+  font-size: 0.85rem;
+  color: #fecaca;
+}
+
+.ag-envio-pendientes__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.ag-envio-pendientes__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.ag-envio-pendientes__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 12rem;
+}
+
+.ag-envio-pendientes__titulo {
+  font-weight: 600;
+  color: #fff;
+  font-size: 0.88rem;
+}
+
+.ag-envio-pendientes__stats {
+  font-size: 0.8rem;
+  color: rgba(255, 237, 213, 0.9);
+}
+
+.ag-envio-pendientes__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.ag-envio-pendientes__btn {
+  padding: 0.35rem 0.65rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #1c1917;
+  background: #fb923c;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.ag-envio-pendientes__btn:hover:not(:disabled) {
+  background: #fdba74;
+}
+
+.ag-envio-pendientes__btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.ag-envio-pendientes__btn--ghost {
+  color: #ffedd5;
+  background: transparent;
+  border: 1px solid rgba(251, 146, 60, 0.55);
+}
+
+.ag-envio-pendientes__btn--ghost:hover:not(:disabled) {
+  background: rgba(251, 146, 60, 0.15);
+}

@@ -19,6 +19,7 @@ import PlantillaFormModal from '../components/PlantillaFormModal.jsx'
 import ConocimientoBotModal from '../components/ConocimientoBotModal.jsx'
 import FormulariosModal from '../components/FormulariosModal.jsx'
 import EnviarMensajeMasivoModal from '../components/EnviarMensajeMasivoModal.jsx'
+import EnviosMasivosPendientesBanner from '../components/EnviosMasivosPendientesBanner.jsx'
 import RowActionsMenu from '../components/RowActionsMenu.jsx'
 import trashIcon from '../assets/images/icons/trash.svg'
 import { useToast } from '../components/Toast.jsx'
@@ -565,6 +566,8 @@ function VistaEventos() {
   const [guardandoPlantilla, setGuardandoPlantilla] = useState(false)
   const [plantillaError, setPlantillaError] = useState('')
   const [envioMasivoOpen, setEnvioMasivoOpen] = useState(false)
+  const [envioMasivoJobId, setEnvioMasivoJobId] = useState(null)
+  const [refreshEnviosPendientes, setRefreshEnviosPendientes] = useState(0)
   const [confirmarBarridoGrupoOpen, setConfirmarBarridoGrupoOpen] = useState(false)
   const [iniciandoBarridoGrupo, setIniciandoBarridoGrupo] = useState(false)
   const [audioAsistenciasOpen, setAudioAsistenciasOpen] = useState(false)
@@ -618,8 +621,23 @@ function VistaEventos() {
   const handleWhatsAppConectado = useCallback(() => {
     setWhatsappConectado(true)
     setWhatsappConexionOpen(false)
+    setRefreshEnviosPendientes((n) => n + 1)
     toast.success('WhatsApp conectado en el servidor')
   }, [toast])
+
+  const abrirEnvioMasivoNuevo = () => {
+    if (!whatsappConectado) {
+      setWhatsappConexionOpen(true)
+      return
+    }
+    setEnvioMasivoJobId(null)
+    setEnvioMasivoOpen(true)
+  }
+
+  const abrirProgresoEnvioMasivo = (jobId) => {
+    setEnvioMasivoJobId(jobId)
+    setEnvioMasivoOpen(true)
+  }
 
   const handleGuardarEvento = async (datos) => {
     setFormError('')
@@ -781,13 +799,7 @@ function VistaEventos() {
           <button
             type="button"
             className="ag-action-btn ag-action-btn--ghost"
-            onClick={() => {
-              if (!whatsappConectado) {
-                setWhatsappConexionOpen(true)
-                return
-              }
-              setEnvioMasivoOpen(true)
-            }}
+            onClick={abrirEnvioMasivoNuevo}
           >
             Envío masivo
           </button>
@@ -860,6 +872,13 @@ function VistaEventos() {
           </button>
         </p>
       ) : null}
+
+      <EnviosMasivosPendientesBanner
+        whatsappConectado={whatsappConectado}
+        refreshToken={refreshEnviosPendientes}
+        onWhatsAppDesconectado={() => setWhatsappConexionOpen(true)}
+        onVerProgreso={abrirProgresoEnvioMasivo}
+      />
 
       <div className="ag-panel">
         <EventosTable
@@ -971,9 +990,16 @@ function VistaEventos() {
 
       <EnviarMensajeMasivoModal
         open={envioMasivoOpen}
-        onClose={() => setEnvioMasivoOpen(false)}
+        jobIdInicial={envioMasivoJobId}
+        onClose={() => {
+          setEnvioMasivoOpen(false)
+          setEnvioMasivoJobId(null)
+          setRefreshEnviosPendientes((n) => n + 1)
+        }}
         onWhatsAppDesconectado={() => {
           setEnvioMasivoOpen(false)
+          setEnvioMasivoJobId(null)
+          setRefreshEnviosPendientes((n) => n + 1)
           setWhatsappConexionOpen(true)
         }}
       />

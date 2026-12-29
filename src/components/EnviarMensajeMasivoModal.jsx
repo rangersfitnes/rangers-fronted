@@ -12,6 +12,7 @@ import {
   obtenerEstadoEnvioMasivoWhatsApp,
   previewDestinatariosWhatsApp,
   previewPlantillaWhatsApp,
+  reanudarEnvioMasivoWhatsApp,
 } from '../services/whatsappService.js'
 import './CrearPlanModal.css'
 import './EnviarMensajeMasivoModal.css'
@@ -43,7 +44,12 @@ function etiquetaPausaEnvio(pausa) {
   return `Siguiente mensaje en ~${pausa.segundos} s…`
 }
 
-function EnviarMensajeMasivoModal({ open, onClose, onWhatsAppDesconectado }) {
+function EnviarMensajeMasivoModal({
+  open,
+  onClose,
+  onWhatsAppDesconectado,
+  jobIdInicial = null,
+}) {
   const [paso, setPaso] = useState(1)
   const [filtros, setFiltros] = useState(FILTROS_INICIALES)
   const [planes, setPlanes] = useState([])
@@ -57,6 +63,7 @@ function EnviarMensajeMasivoModal({ open, onClose, onWhatsAppDesconectado }) {
   const [cargandoPreview, setCargandoPreview] = useState(false)
   const [cargandoPlantilla, setCargandoPlantilla] = useState(false)
   const [enviando, setEnviando] = useState(false)
+  const [reanudando, setReanudando] = useState(false)
   const [error, setError] = useState('')
 
   const filtrosApi = useMemo(() => filtrosParaApi(filtros), [filtros])
@@ -91,13 +98,35 @@ function EnviarMensajeMasivoModal({ open, onClose, onWhatsAppDesconectado }) {
       }
     }
 
-    cargarCatalogos()
+    const abrirJobExistente = async () => {
+      try {
+        const estado = await obtenerEstadoEnvioMasivoWhatsApp(jobIdInicial, {
+          signal: controller.signal,
+        })
+        setJob(estado)
+        setPaso(3)
+      } catch (err) {
+        if (err?.name === 'AbortError') return
+        setError(err.message || 'No se pudo cargar el envío masivo')
+      }
+    }
+
+    if (jobIdInicial) {
+      abrirJobExistente()
+    } else {
+      cargarCatalogos()
+    }
 
     return () => controller.abort()
-  }, [open])
+  }, [open, jobIdInicial])
 
   useEffect(() => {
-    if (!open || !job?.id || job.estado === 'completado' || job.estado === 'error') {
+    if (
+      !open ||
+      !job?.id ||
+      job.estado === 'completado' ||
+      job.estado === 'error'
+    ) {
       return undefined
     }
 
@@ -248,6 +277,26 @@ function EnviarMensajeMasivoModal({ open, onClose, onWhatsAppDesconectado }) {
     setMuestra([])
   }
 
+  const handleReanudarEnvio = async () => {
+    if (!job?.id) return
+    setError('')
+    setReanudando(true)
+    try {
+      await reanudarEnvioMasivoWhatsApp(job.id)
+      const estado = await obtenerEstadoEnvioMasivoWhatsApp(job.id)
+      setJob(estado)
+      setPaso(3)
+    } catch (err) {
+      if (err.code === 'WHATSAPP_SESSION_CLOSED') {
+        onWhatsAppDesconectado?.()
+        return
+      }
+      setError(err.message || 'No se pudo reanudar el envío')
+    } finally {
+      setReanudando(false)
+    }
+  }
+
   const handleEnviarMasivo = async () => {
     if (!plantillaId) {
       setError('Selecciona una plantilla')
@@ -280,7 +329,10 @@ function EnviarMensajeMasivoModal({ open, onClose, onWhatsAppDesconectado }) {
   const progreso =
     job?.total > 0 ? Math.round((job.procesados / job.total) * 100) : 0
 
-  const bloqueado = cargandoPreview || cargandoPlantilla || enviando
+  const bloqueado =
+    cargandoPreview || cargandoPlantilla || enviando || reanudando
+
+  const envioPausadoSinSesion = job?.estado === 'pausado_sin_sesion'
 
   const titulo =
     paso === 1
@@ -589,6 +641,28 @@ function EnviarMensajeMasivoModal({ open, onClose, onWhatsAppDesconectado }) {
               <p className="envio-masivo__actual">
                 Enviando a {job.actual.nombre || 'usuario'} ({job.actual.celular})
               </p>
+            ) : null}
+
+            {envioPausadoSinSesion ? (
+              <div className="envio-masivo__pausa-sesion">
+                <p className="crear-plan__error" role="status">
+                  Envío detenido: WhatsApp se desconectó. Quedan{' '}
+                  <strong>{job.pendientesPendientes ?? 0}</strong> usuario(s) sin
+                  mensaje (guardado en el servidor).
+                </p>
+                <p className="crear-plan__hint">
+                  Vuelve a vincular la sesión de WhatsApp y pulsa «Reanudar envío».
+                  También puede reanudarse solo al reconectar.
+                </p>
+                <button
+                  type="button"
+                  className="crear-plan__btn crear-plan__btn--primary"
+                  onClick={handleReanudarEnvio}
+                  disabled={reanudando}
+                >
+                  {reanudando ? 'Reanudando…' : 'Reanudar envío pendiente'}
+                </button>
+              </div>
             ) : null}
 
             {job.estado === 'completado' ? (
