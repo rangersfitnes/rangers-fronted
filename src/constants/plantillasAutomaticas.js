@@ -130,7 +130,7 @@ _Entrena. Supera. Evoluciona._`,
         clave: 'horario',
         etiqueta: 'Clase(s) del día',
         descripcion:
-          'Bloque fijo con nombre, hora y enfoque de cada clase (una encima de otra si hay 2+). Sale del cronograma de clases grupales.',
+          'Bloque compacto del cronograma: agrupa clases con el mismo entrenamiento en una línea con varias horas; si hay textos repetidos, Rex resume con IA.',
         tipo: 'fijo',
       },
       {
