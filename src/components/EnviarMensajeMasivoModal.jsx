@@ -16,6 +16,33 @@ import {
 import './CrearPlanModal.css'
 import './EnviarMensajeMasivoModal.css'
 
+function textoRitmoEnvio(ritmo) {
+  if (!ritmo?.pausaEntreMensajesSegundos) {
+    return 'El envío usa pausas variables entre mensajes y descansos periódicos para cuidar la sesión de WhatsApp.'
+  }
+  const p = ritmo.pausaEntreMensajesSegundos
+  const l = ritmo.mensajesPorLote
+  const d = ritmo.descansoLargoSegundos
+  return `Ritmo anti-bloqueo: ${p.min}–${p.max} s entre mensajes, descanso de ${d.min}–${d.max} s cada ${l.min}–${l.max} envíos (tiempos aleatorios).`
+}
+
+function etiquetaPausaEnvio(pausa) {
+  if (!pausa) return null
+  if (pausa.tipo === 'descanso_largo') {
+    return `Descanso largo (~${pausa.segundos} s) para no saturar WhatsApp…`
+  }
+  if (pausa.tipo === 'tras_limite') {
+    return `Pausa extendida (~${pausa.segundos} s); WhatsApp podría estar limitando envíos…`
+  }
+  if (pausa.tipo === 'tras_fallo') {
+    return `Esperando ~${pausa.segundos} s tras un fallo antes del siguiente envío…`
+  }
+  if (pausa.tipo === 'inicial') {
+    return `Iniciando envío en ~${pausa.segundos} s…`
+  }
+  return `Siguiente mensaje en ~${pausa.segundos} s…`
+}
+
 function EnviarMensajeMasivoModal({ open, onClose, onWhatsAppDesconectado }) {
   const [paso, setPaso] = useState(1)
   const [filtros, setFiltros] = useState(FILTROS_INICIALES)
@@ -485,8 +512,13 @@ function EnviarMensajeMasivoModal({ open, onClose, onWhatsAppDesconectado }) {
         {paso === 2 ? (
           <div className="envio-masivo__paso">
             <p className="envio-masivo__resumen">
-              Se enviará un mensaje cada <strong>3 segundos</strong> a{' '}
-              <strong>{totalDestinatarios ?? 0}</strong> usuarios.
+              Se enviará a <strong>{totalDestinatarios ?? 0}</strong> usuarios con{' '}
+              <strong>pausas variables</strong> (no es un disparo instantáneo).
+            </p>
+            <p className="crear-plan__hint">
+              {textoRitmoEnvio(job?.ritmo)}
+              {' '}
+              Puedes cerrar este modal; el envío sigue en el servidor.
             </p>
 
             <label className="crear-plan__field">
@@ -547,7 +579,13 @@ function EnviarMensajeMasivoModal({ open, onClose, onWhatsAppDesconectado }) {
               </p>
             </div>
 
-            {job.actual ? (
+            {job.pausa ? (
+              <p className="envio-masivo__actual envio-masivo__actual--pausa">
+                {etiquetaPausaEnvio(job.pausa)}
+              </p>
+            ) : null}
+
+            {job.actual && !job.pausa ? (
               <p className="envio-masivo__actual">
                 Enviando a {job.actual.nombre || 'usuario'} ({job.actual.celular})
               </p>

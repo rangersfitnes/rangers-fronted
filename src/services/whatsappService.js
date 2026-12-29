@@ -172,7 +172,7 @@ export async function iniciarEnvioMasivoWhatsApp({ plantillaId, filtros } = {}) 
     jobId: data.jobId,
     total: data.total,
     plantilla: data.plantilla,
-    intervaloSegundos: data.intervaloSegundos ?? 3,
+    ritmoEnvio: data.ritmoEnvio ?? null,
   }
 }
 
@@ -185,7 +185,7 @@ export async function iniciarBarridoInvitacionGrupoWhatsApp() {
     jobId: data.jobId,
     total: data.total ?? 0,
     grupo: data.grupo ?? null,
-    intervaloSegundos: data.intervaloSegundos ?? 3,
+    ritmoEnvio: data.ritmoEnvio ?? null,
   }
 }
 

@@ -130,6 +130,11 @@
 }
 
 .envio-masivo__progreso p,
+.envio-masivo__actual--pausa {
+  color: #fdba74;
+  font-weight: 600;
+}
+
 .envio-masivo__actual {
   margin: 0.5rem 0 0;
   font-size: 0.88rem;
