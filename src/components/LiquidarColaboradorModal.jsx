@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import ConfirmModal from './ConfirmModal.jsx'
 import Modal from './Modal.jsx'
 import { etiquetaMetodoPagoColaborador } from '../constants/metodosPagoColaborador.js'
@@ -90,27 +90,58 @@ function LiquidarColaboradorModal({
   const [cargandoSaldos, setCargandoSaldos] = useState(false)
   const [origenError, setOrigenError] = useState('')
 
+  const previewRequestSeq = useRef(0)
+  const colaboradorUidActivoRef = useRef(null)
+
+  useEffect(() => {
+    colaboradorUidActivoRef.current =
+      open && colaborador?.uid ? colaborador.uid : null
+  }, [open, colaborador?.uid])
+
+  const previewCoincideColaborador = useMemo(() => {
+    if (!preview || !colaborador?.uid) return false
+    return String(preview.colaboradorUid || '') === String(colaborador.uid)
+  }, [preview, colaborador?.uid])
+
   const cargarPreview = useCallback(async () => {
     if (!colaborador?.uid) return
 
+    const uidSolicitado = colaborador.uid
+    const fechaSolicitada = fechaLiquidacion
+    const seq = (previewRequestSeq.current += 1)
+
     setLoading(true)
     setError('')
+    setPreview(null)
     try {
       const data = await obtenerPreviewColaborador({
-        colaboradorUid: colaborador.uid,
-        fechaLiquidacion,
+        colaboradorUid: uidSolicitado,
+        fechaLiquidacion: fechaSolicitada,
       })
+      if (seq !== previewRequestSeq.current) return
+      if (colaboradorUidActivoRef.current !== uidSolicitado) return
       setPreview(data)
+      const total = Math.round(Number(data?.resumen?.pagoTotal) || 0)
+      setMontosOrigen(
+        prellenarMontos(
+          total,
+          metodoAlmacenamientoDesdeColaborador(
+            data?.metodoPago || colaborador?.metodoPago,
+          ),
+        ),
+      )
     } catch (err) {
+      if (seq !== previewRequestSeq.current) return
       setError(err.message || 'No se pudo cargar el detalle de liquidación')
       setPreview(null)
     } finally {
-      setLoading(false)
+      if (seq === previewRequestSeq.current) setLoading(false)
     }
-  }, [colaborador?.uid, fechaLiquidacion])
+  }, [colaborador?.uid, colaborador?.metodoPago, fechaLiquidacion])
 
   useEffect(() => {
     if (!open || !colaborador?.uid) {
+      previewRequestSeq.current += 1
       setPreview(null)
       setError('')
       setTurnoEliminar(null)
@@ -126,7 +157,11 @@ function LiquidarColaboradorModal({
       return
     }
 
-    let cancelado = false
+    const uidSolicitado = colaborador.uid
+    const fechaSolicitada = fechaLiquidacion
+    const seq = (previewRequestSeq.current += 1)
+
+    setPreview(null)
     setLoading(true)
     setError('')
     setCargoValorInput('')
@@ -139,11 +174,12 @@ function LiquidarColaboradorModal({
     setMontosOrigen(montosVacios())
 
     obtenerPreviewColaborador({
-      colaboradorUid: colaborador.uid,
-      fechaLiquidacion,
+      colaboradorUid: uidSolicitado,
+      fechaLiquidacion: fechaSolicitada,
     })
       .then((data) => {
-        if (cancelado) return
+        if (seq !== previewRequestSeq.current) return
+        if (colaboradorUidActivoRef.current !== uidSolicitado) return
         setPreview(data)
         const total = Math.round(Number(data?.resumen?.pagoTotal) || 0)
         setMontosOrigen(
@@ -156,19 +192,18 @@ function LiquidarColaboradorModal({
         )
       })
       .catch((err) => {
-        if (!cancelado) {
-          setError(err.message || 'No se pudo cargar el detalle de liquidación')
-          setPreview(null)
-        }
+        if (seq !== previewRequestSeq.current) return
+        setError(err.message || 'No se pudo cargar el detalle de liquidación')
+        setPreview(null)
       })
       .finally(() => {
-        if (!cancelado) setLoading(false)
+        if (seq === previewRequestSeq.current) setLoading(false)
       })
 
     setCargandoSaldos(true)
     obtenerLiquidezHistorica()
       .then((liquidez) => {
-        if (cancelado) return
+        if (seq !== previewRequestSeq.current) return
         setSaldosDisponibles({
           efectivo: Math.round(Number(liquidez?.efectivo?.disponible) || 0),
           transferencia: Math.round(
@@ -178,14 +213,15 @@ function LiquidarColaboradorModal({
         })
       })
       .catch(() => {
-        if (!cancelado) setSaldosDisponibles(null)
+        if (seq !== previewRequestSeq.current) return
+        setSaldosDisponibles(null)
       })
       .finally(() => {
-        if (!cancelado) setCargandoSaldos(false)
+        if (seq === previewRequestSeq.current) setCargandoSaldos(false)
       })
 
     return () => {
-      cancelado = true
+      previewRequestSeq.current += 1
     }
   }, [open, colaborador?.uid, colaborador?.metodoPago, fechaLiquidacion])
 
@@ -339,6 +375,13 @@ function LiquidarColaboradorModal({
   const handleLiquidarClick = () => {
     setOrigenError('')
 
+    if (!previewCoincideColaborador || loading) {
+      setOrigenError(
+        'Espera a que cargue el detalle del colaborador seleccionado antes de liquidar.',
+      )
+      return
+    }
+
     if (sumaAsignada !== totalAPagar) {
       setOrigenError(
         `Externo + caja (${formatearPrecioCuenta(sumaAsignada)}) debe igualar el total (${formatearPrecioCuenta(totalAPagar)})`,
@@ -375,7 +418,16 @@ function LiquidarColaboradorModal({
       }
     }
 
-    onLiquidar?.(colaborador, {
+    const colaboradorParaLiquidar = {
+      uid: preview.colaboradorUid,
+      nombre: preview.colaboradorNombre || colaborador?.nombre,
+      documento: preview.colaboradorDocumento || colaborador?.documento,
+      sede: colaborador?.sede,
+      metodoPago: preview.metodoPago || colaborador?.metodoPago,
+    }
+
+    onLiquidar?.(colaboradorParaLiquidar, {
+      colaboradorUid: preview.colaboradorUid,
       presupuestoExterno: montoExterno === totalAPagar && totalAPagar > 0,
       montoPresupuestoExterno: montoExterno,
       cargoAdicional,
@@ -387,6 +439,8 @@ function LiquidarColaboradorModal({
   const ocupado = loading || liquidando || eliminando
   const montosCuadran = sumaAsignada === totalAPagar && totalAPagar > 0
   const puedeLiquidar =
+    previewCoincideColaborador &&
+    !loading &&
     turnos.length > 0 &&
     Boolean(metodoPagoEfectivo) &&
     !ocupado &&
@@ -394,8 +448,10 @@ function LiquidarColaboradorModal({
     (montoCajaEsperado === 0 || sumaOrigenes === montoCajaEsperado)
 
   const motivoDeshabilitado = (() => {
-    if (ocupado) return ''
-    if (!preview) return ''
+    if (ocupado || loading) return 'Cargando el detalle de este colaborador…'
+    if (!preview || !previewCoincideColaborador) {
+      return 'Espera a que el detalle coincida con el colaborador seleccionado.'
+    }
     if (turnos.length === 0) {
       return preview.horasExtraPendientes > 0
         ? 'No hay turnos elegibles: resuelve las horas extra pendientes.'
@@ -470,7 +526,7 @@ function LiquidarColaboradorModal({
 
           {error ? <p className="liquidar-colaborador__error">{error}</p> : null}
 
-          {preview && !loading ? (
+          {preview && previewCoincideColaborador && !loading ? (
             <>
               <section className="liquidar-colaborador__pago">
                 <h3>Datos de pago</h3>

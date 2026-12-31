@@ -134,7 +134,19 @@ function GestionHumanaLiquidarNominas({ onVolver }) {
   )
 
   const handleLiquidar = async (colaborador, opciones = {}) => {
-    if (!colaborador?.uid) return
+    const colaboradorUid = String(
+      opciones.colaboradorUid || colaborador?.uid || '',
+    ).trim()
+    if (!colaboradorUid) return
+    if (
+      colaborador?.uid &&
+      colaboradorUid !== String(colaborador.uid).trim()
+    ) {
+      toast.error(
+        'El colaborador del detalle no coincide con la selección. Cierra el modal, vuelve a abrirlo e intenta de nuevo.',
+      )
+      return
+    }
 
     setLiquidando(true)
     try {
@@ -150,7 +162,7 @@ function GestionHumanaLiquidarNominas({ onVolver }) {
       )
 
       await ejecutarLiquidacionColaborador({
-        colaboradorUid: colaborador.uid,
+        colaboradorUid,
         fechaLiquidacion,
         presupuestoExterno: Boolean(opciones.presupuestoExterno),
         montoPresupuestoExterno: montoExterno,
@@ -564,6 +576,11 @@ function GestionHumanaLiquidarNominas({ onVolver }) {
       )}
 
       <LiquidarColaboradorModal
+        key={
+          colaboradorLiquidar
+            ? `${colaboradorLiquidar.uid}-${fechaLiquidacion}`
+            : 'cerrado'
+        }
         open={Boolean(colaboradorLiquidar)}
         onClose={() => {
           if (liquidando) return
